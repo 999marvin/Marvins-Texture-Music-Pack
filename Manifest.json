@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "name": "Marvin's Texture & Music Pack",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "retroRewindVersions": ["6.13.5"],
   "wiiCompiledSetupVersions": ["0.9.6"],
   "components": [
     { "id": "Music", "label": "Music and voices", "default": true },
     { "id": "Textures", "label": "My Stuff textures and models", "default": true },
     { "id": "RetroUI", "label": "Retro Rewind HUD and menus", "default": true },
-    { "id": "WiiUI", "label": "WiiCompiled UI fallback assets", "default": true }
+    { "id": "WiiUI", "label": "WiiCompiled UI fallback assets", "default": true },
+    { "id": "Courses", "label": "Recovered custom course archives", "default": false }
   ],
   "managedPaths": {
     "RetroUI": [

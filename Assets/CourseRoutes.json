@@ -1,0 +1,130 @@
+{
+  "beginner_course.szs": {
+    "namedDisc": "/Race/Course/beginner_course.szs",
+    "retroSlot": "88.szs"
+  },
+  "boardcross_course.szs": {
+    "namedDisc": "/Race/Course/boardcross_course.szs",
+    "retroSlot": "94.szs"
+  },
+  "castle_course.szs": {
+    "namedDisc": "/Race/Course/castle_course.szs",
+    "retroSlot": "92.szs"
+  },
+  "desert_course.szs": {
+    "namedDisc": "/Race/Course/desert_course.szs",
+    "retroSlot": "100.szs"
+  },
+  "factory_course.szs": {
+    "namedDisc": "/Race/Course/factory_course.szs",
+    "retroSlot": "91.szs"
+  },
+  "farm_course.szs": {
+    "namedDisc": "/Race/Course/farm_course.szs",
+    "retroSlot": "89.szs"
+  },
+  "kinoko_course.szs": {
+    "namedDisc": "/Race/Course/kinoko_course.szs",
+    "retroSlot": "90.szs"
+  },
+  "koopa_course.szs": {
+    "namedDisc": "/Race/Course/koopa_course.szs",
+    "retroSlot": "102.szs"
+  },
+  "old_desert_ds.szs": {
+    "namedDisc": "/Race/Course/old_desert_ds.szs",
+    "retroSlot": "76.szs"
+  },
+  "old_donkey_64.szs": {
+    "namedDisc": "/Race/Course/old_donkey_64.szs",
+    "retroSlot": "32.szs"
+  },
+  "old_donkey_gc.szs": {
+    "namedDisc": "/Race/Course/old_donkey_gc.szs",
+    "retroSlot": "67.szs"
+  },
+  "old_falls_ds.szs": {
+    "namedDisc": "/Race/Course/old_falls_ds.szs",
+    "retroSlot": "73.szs"
+  },
+  "old_garden_ds.szs": {
+    "namedDisc": "/Race/Course/old_garden_ds.szs",
+    "retroSlot": "85.szs"
+  },
+  "old_heyho_gba.szs": {
+    "namedDisc": "/Race/Course/old_heyho_gba.szs",
+    "retroSlot": "37.szs"
+  },
+  "old_koopa_64.szs": {
+    "namedDisc": "/Race/Course/old_koopa_64.szs",
+    "retroSlot": "31.szs"
+  },
+  "old_koopa_gba.szs": {
+    "namedDisc": "/Race/Course/old_koopa_gba.szs",
+    "retroSlot": "51.szs"
+  },
+  "old_mario_64.szs": {
+    "namedDisc": "/Race/Course/old_mario_64.szs",
+    "retroSlot": "27.szs"
+  },
+  "old_mario_gc.szs": {
+    "namedDisc": "/Race/Course/old_mario_gc.szs",
+    "retroSlot": "61.szs"
+  },
+  "old_mario_sfc.szs": {
+    "namedDisc": "/Race/Course/old_mario_sfc.szs",
+    "retroSlot": "9.szs"
+  },
+  "old_obake_sfc.szs": {
+    "namedDisc": "/Race/Course/old_obake_sfc.szs",
+    "retroSlot": "6.szs"
+  },
+  "old_peach_gc.szs": {
+    "namedDisc": "/Race/Course/old_peach_gc.szs",
+    "retroSlot": "57.szs"
+  },
+  "old_sherbet_64.szs": {
+    "namedDisc": "/Race/Course/old_sherbet_64.szs",
+    "retroSlot": "29.szs"
+  },
+  "old_town_ds.szs": {
+    "namedDisc": "/Race/Course/old_town_ds.szs",
+    "retroSlot": "77.szs"
+  },
+  "old_waluigi_gc.szs": {
+    "namedDisc": "/Race/Course/old_waluigi_gc.szs",
+    "retroSlot": "63.szs"
+  },
+  "rainbow_course.szs": {
+    "namedDisc": "/Race/Course/rainbow_course.szs",
+    "retroSlot": "103.szs"
+  },
+  "ridgehighway_course.szs": {
+    "namedDisc": "/Race/Course/ridgehighway_course.szs",
+    "retroSlot": "101.szs"
+  },
+  "senior_course.szs": {
+    "namedDisc": "/Race/Course/senior_course.szs",
+    "retroSlot": "96.szs"
+  },
+  "shopping_course.szs": {
+    "namedDisc": "/Race/Course/shopping_course.szs",
+    "retroSlot": "93.szs"
+  },
+  "treehouse_course.szs": {
+    "namedDisc": "/Race/Course/treehouse_course.szs",
+    "retroSlot": "98.szs"
+  },
+  "truck_course.szs": {
+    "namedDisc": "/Race/Course/truck_course.szs",
+    "retroSlot": "95.szs"
+  },
+  "volcano_course.szs": {
+    "namedDisc": "/Race/Course/volcano_course.szs",
+    "retroSlot": "99.szs"
+  },
+  "water_course.szs": {
+    "namedDisc": "/Race/Course/water_course.szs",
+    "retroSlot": "97.szs"
+  }
+}

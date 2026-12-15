@@ -1,6 +1,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script:spec = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Manifest.json') -Raw | ConvertFrom-Json
+$script:courseRoutes = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Assets\CourseRoutes.json') -Raw | ConvertFrom-Json
 
 function Get-PackManifest { $script:spec }
 
@@ -125,6 +126,10 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
             if ($asset -match '[/\\]' -or [IO.Path]::GetExtension($asset) -notin $extensions) {
                 throw "Invalid My Stuff asset path: $Relative"
             }
+        } elseif ($Component -eq 'Courses') {
+            if (!$script:courseRoutes.PSObject.Properties[$asset] -or $asset -match '[/\\]') {
+                throw "Unknown course asset: $Relative"
+            }
         } elseif ($Component -notin @('RetroUI', 'WiiUI') -or $asset -notin $script:spec.managedPaths.$Component) {
             throw "Unknown add-on asset: $Relative"
         }
@@ -145,7 +150,7 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
 }
 
 function Test-Component($Install, [string]$Component, [string]$Relative) {
-    if ($Component -in @('Music','Textures') -and $Relative -like 'MarvinsTextureMusicPack/*') {
+    if ($Component -in @('Music','Textures','Courses') -and $Relative -like 'MarvinsTextureMusicPack/*') {
         return ($Install.Version -in $script:spec.retroRewindVersions)
     }
     switch ($Component) {

@@ -1,6 +1,6 @@
 # Marvin’s Texture & Music Pack
 
-The [complete v0.2.0 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.0) includes the command-line installer and the assets. The private release contains 402 active pack files and 105 additional variants and earlier custom assets. The installer uses the active set automatically.
+The [complete v0.2.1 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.1) includes the command-line installer and the assets. The private release contains 402 default pack files, 32 optional custom course archives, and 73 additional variants and earlier custom assets. The installer uses the default set automatically.
 
 ## Install
 
@@ -14,6 +14,17 @@ Extract the named release ZIP. Open PowerShell in the extracted folder, close th
 The installer detects the typical Windows Retro Rewind and WiiCompiled setup. Pass `-Installation 'D:\Games\CT-MKWII'` for a custom installation. Pass `-Components Music,Textures` to install a subset. Without that option, the installer selects all compatible components.
 
 The add-on assets go into a dedicated `MarvinsTextureMusicPack` folder next to `RetroRewind6`. The installer adds a separate enabled Riivolution option to the existing pack XML and, if present, the launcher’s XML. Your original game archives, existing MyStuff folder, and saves stay in place. The older WiiCompiled UI assets are routed as fallbacks in the **Retro Rewind** launch profile.
+
+## Test the recovered courses
+
+```powershell
+.\Start-Installer.cmd -Action Preview -IncludeCourseOverrides
+.\Start-Installer.cmd -Action Install -IncludeCourseOverrides
+```
+
+The switch adds all 32 recovered course overrides for an offline test. The installer uses the verified [named and numbered track mappings](Assets/CourseRoutes.json) for Retro Rewind 6.13.5. Launch through your usual Retro Rewind shortcut. After launching, run `.\Start-Installer.cmd -Action Diagnose` to see the loaded XML, active patch count, and installed course routing.
+
+Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply the test set after a compatible update. Run Install without the switch to return to the default routing, or use Uninstall to restore the previous XML and remove the add-on files.
 
 ## Update and rollback
 
@@ -34,6 +45,7 @@ The validated initial route is **Retro Rewind 6.13.5**. The optional WiiCompiled
 
 - [Active asset manifest](Assets/Bundle.csv) and [extras manifest](Assets/Extras.csv)
 - [Bundle layout and provenance](Assets/README.md)
+- `-Action Diagnose` for the latest WiiCompiled launch log and XML routing state
 - `Tools\Start-Capture.cmd` for pre-update snapshots and cross-device comparisons
 - [MIT license for the installer code](LICENSE)
 

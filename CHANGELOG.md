@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Added the recovered 32-course set as an opt-in CLI test. It routes the verified Retro Rewind slot numbers and their matching base-game course names.
+- Added `-Action Diagnose` for read-only inspection of the latest launch log, XML defaults, and course routes.
+
 ## 0.2.0
 
 - Bundled the desktop’s active custom music, textures, and interface archives, plus a separate library of earlier variants.

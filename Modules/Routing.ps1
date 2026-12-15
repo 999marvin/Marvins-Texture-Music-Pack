@@ -21,11 +21,11 @@ function Save-TemporaryXml($Xml, $TemporaryFiles) {
     $temp
 }
 
-function Add-PatchFile($Document, $Patch, [string]$Disc, [string]$External) {
+function Add-PatchFile($Document, $Patch, [string]$Disc, [string]$External, [switch]$ExistingOnly) {
     $route = $Document.CreateElement('file')
     $route.SetAttribute('disc', $Disc)
     $route.SetAttribute('external', $External)
-    $route.SetAttribute('create', 'true')
+    $route.SetAttribute('create', $(if ($ExistingOnly) { 'false' } else { 'true' }))
     [void]$Patch.AppendChild($route)
 }
 
@@ -41,6 +41,13 @@ function Get-OverlayDiscPaths($Xml, $Row, [string]$Asset) {
         return "/sound/strm/$name"
     }
     if ($Row.Component -eq 'WiiUI') { return "/Scene/UI/$name" }
+    if ($Row.Component -eq 'Courses') {
+        $course = $script:courseRoutes.PSObject.Properties[$name].Value
+        if ($course.namedDisc -ne "/Race/Course/$name" -or $course.retroSlot -notmatch '^\d+\.szs$') {
+            throw "Unexpected course routes for $name"
+        }
+        return @($course.namedDisc, "/Race/Course/$($course.retroSlot)")
+    }
     if ($Row.Component -ne 'RetroUI') { return }
 
     $target = "/RetroRewind6/$Asset"
@@ -74,9 +81,13 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
     $choice.SetAttribute('name', 'Enabled')
     [void]$option.AppendChild($choice)
     [void]$section.AppendChild($option)
-    foreach ($group in @('WiiUI','RetroUI','Textures','Music')) {
+    foreach ($group in @('WiiUI','RetroUI','Textures','Courses','Music')) {
         $selected = @($Assets | Where-Object Component -eq $group)
         if (!$selected.Count) { continue }
+        if ($group -eq 'Courses' -and !$xml.SelectSingleNode(
+                "/wiidisc/patch[@id='RRLoadPack']/folder[@external='/RetroRewind6/Tracks' and @disc='/Race/Course']")) {
+            throw "The numbered Retro Rewind track layout needs review at $target"
+        }
         $id = "$script:addonId-$group"
         $patch = $xml.CreateElement('patch')
         $patch.SetAttribute('id', $id)
@@ -93,7 +104,14 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
                 } | ForEach-Object { $_.GetAttribute('disc') } | Where-Object { $_ } | Sort-Object -Unique)
             }
             if ($group -eq 'RetroUI' -and !$targets.Count) { throw "No verified destination for $asset in $target" }
-            foreach ($disc in $targets) { Add-PatchFile $xml $patch $disc "/$($row.RelativePath)" }
+            if ($group -eq 'Courses') {
+                $slot = $script:courseRoutes.PSObject.Properties[$asset].Value.retroSlot
+                $original = Get-CheckedPath $Install.RetroRoot "Tracks/$slot"
+                if (!(Test-Path -LiteralPath $original -PathType Leaf)) { throw "Required Retro Rewind track slot is missing: $original" }
+            }
+            foreach ($disc in $targets) {
+                Add-PatchFile $xml $patch $disc "/$($row.RelativePath)" -ExistingOnly:($group -eq 'Courses')
+            }
         }
         if ($group -eq 'Textures') {
             $folder = $xml.CreateElement('folder')

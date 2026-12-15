@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preview','Install','Repair','Restore','Uninstall')]
+    [ValidateSet('Preview','Install','Repair','Restore','Uninstall','Diagnose')]
     [string]$Action = 'Preview',
     [string]$Installation = (Join-Path $env:APPDATA 'CT-MKWII'),
     [string]$Components,
-    [string]$File
+    [string]$File,
+    [switch]$IncludeCourseOverrides
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,6 +14,13 @@ Import-Module (Join-Path $PSScriptRoot 'Modules\Pack.psm1') -Force
 
 $manifest = Get-PackManifest
 $install = Find-PackInstall $Installation
+if ($Action -eq 'Diagnose') {
+    $diagnosticRoot = if ($install.LaunchXml) {
+        Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $install.LaunchXml))
+    } else { $Installation }
+    & (Join-Path $PSScriptRoot 'Tools\Check-RetroRewind-Routing.ps1') -WheelWizardRoot $diagnosticRoot -RetroRewindRoot $install.RetroRoot
+    return
+}
 if (!$install.Version) {
     throw "Retro Rewind version.txt was not found at $($install.RetroRoot). Use -Installation to select the CT-MKWII or RetroRewind6 folder."
 }
@@ -31,8 +39,9 @@ try {
             $plan = @($plan | Where-Object { $_.RelativePath -eq $relative -or $_.Key -eq $relative })
         }
     } else {
-        $selection = if ($Components) { @($Components.Split(',') | ForEach-Object Trim | Where-Object { $_ }) }
-            else { @($manifest.components | Where-Object default | ForEach-Object id) }
+        $selection = @(if ($Components) { $Components.Split(',') | ForEach-Object Trim | Where-Object { $_ } }
+            else { $manifest.components | Where-Object default | ForEach-Object id })
+        if ($IncludeCourseOverrides -and 'Courses' -notin $selection) { $selection += 'Courses' }
         $valid = @($manifest.components | ForEach-Object id)
         if (!$selection -or @($selection | Where-Object { $_ -notin $valid }).Count) {
             throw "Use a comma-separated list from $($valid -join ', ')."
