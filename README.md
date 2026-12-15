@@ -1,35 +1,40 @@
 # Marvin’s Texture & Music Pack
 
-A Windows installer for local Retro Rewind and WiiCompiled music, textures, and optional interface assets. Preview file replacements, watch the installation log, and restore an individual file or uninstall the pack.
+The [complete v0.2.0 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.0) includes the command-line installer and the assets. The private release contains 402 active pack files and 105 additional variants and earlier custom assets. The installer uses the active set automatically.
 
-## Get started
+## Install
 
-1. Download `Marvins-Texture-Music-Pack-v0.1.0.zip` from [Releases](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases) and extract it.
-2. Close Retro Rewind, WiiCompiled, Wheel Wizard, and Dolphin.
-3. Double-click `Start-Installer.cmd`. The launcher starts Windows PowerShell with a process-scoped execution policy. It leaves the user and machine policies as configured.
-4. Confirm the detected installation. Use **Browse** if Retro Rewind uses a custom location.
-5. Choose an extracted local asset folder, select the components, and click **Preview import**. Review the destination and action before clicking **Install preview**.
-
-The local import layout is documented in [Assets](Assets/README.md). My Stuff music and voices use `.brstm` and `.brsar` files. Textures and models use `.szs` archives. Put the intended overrides directly in `MyStuff`. Managed Retro Rewind and WiiCompiled UI replacements are optional and limited to the paths in [Manifest.json](Manifest.json).
-
-## Update, repair, and restore
-
-The installer stores SHA-256 verified originals, imported copies, and recovery receipts outside Wheel Wizard’s folders. **Technical details** shows the recovery path.
-
-- Use **Preview repair** after an update to compare previously installed selections against the current files. Check the detected versions and review the plan before applying it. If an updater replaced a tracked file, the repair saves that updated file as the new uninstall baseline.
-- Use **Review restore** and select one or more files, or use **Uninstall pack** to restore every eligible original and remove files the installer added. A restore skips externally modified files, and managed UI restores also check the recorded build.
-- Use **My Stuff → RR** in the appropriate Retro Rewind launch profile for music and textures. **RR Music** is the music-only option in the 6.13.5 XML.
-
-The initial compatibility list is **Retro Rewind 6.13.5** with the expected My Stuff routing and **WiiCompiled setup 0.9.6** for optional WiiCompiled UI replacements. For a newer build, wait for a verified mapping and compatibility entry before applying the pack. Restore receipts created by this installer begin with its first installation. Keep your earlier backup if you already installed assets manually.
-
-For an existing installation, `Tools\Start-Capture.cmd` creates a dated snapshot under Documents. It can compare two installations by taking a reference manifest. Run this from the extracted release folder on the second PC.
+Extract the named release ZIP. Open PowerShell in the extracted folder, close the game and launcher, then run:
 
 ```powershell
-.\Tools\Start-Capture.cmd -ReferenceManifest .\Manifest.csv
+.\Start-Installer.cmd -Action Preview
+.\Start-Installer.cmd -Action Install
 ```
 
-In this example, `Manifest.csv` is the snapshot manifest copied from the first PC. Add `-InventoryOnly` to skip copying the files and produce a comparison report.
+The installer detects the typical Windows Retro Rewind and WiiCompiled setup. Pass `-Installation 'D:\Games\CT-MKWII'` for a custom installation. Pass `-Components Music,Textures` to install a subset. Without that option, the installer selects all compatible components.
 
-## License and assets
+The add-on assets go into a dedicated `MarvinsTextureMusicPack` folder next to `RetroRewind6`. The installer adds a separate enabled Riivolution option to the existing pack XML and, if present, the launcher’s XML. Your original game archives, existing MyStuff folder, and saves stay in place. The older WiiCompiled UI assets are routed as fallbacks in the **Retro Rewind** launch profile.
 
-[MIT](LICENSE) covers the repository’s installer code and original interface art. The release includes the importer and contains no music, game textures, Wii disc data, or saves. Import assets you have permission to use locally.
+## Update and rollback
+
+```powershell
+.\Start-Installer.cmd -Action Repair
+.\Start-Installer.cmd -Action Restore
+.\Start-Installer.cmd -Action Restore -File MarvinsTextureMusicPack/Music/offline_bg.brstm
+.\Start-Installer.cmd -Action Uninstall
+```
+
+**Repair** compares the bundled files and reapplies the add-on routes to the current compatible XML. The installer verifies hashes and keeps the pre-write copies and recovery receipts under `%LOCALAPPDATA%\Marvins-Texture-Music-Pack\Recovery`. Keep the release ZIP outside the update folders.
+
+**Restore** without a file lists tracked files. **Uninstall** restores the routing first, then removes or restores add-on files that still match the installer’s last write. If external changes left the add-on routing in an edited XML, the installer asks for a repair before it uninstalls.
+
+The validated initial route is **Retro Rewind 6.13.5**. The optional WiiCompiled fallback assets check for **WiiCompiled setup 0.9.6**. A newer Retro Rewind version needs a verified routing profile before the installer writes files. This is a Windows command-line installer. The Ally X is an additional in-game verification target.
+
+## Contents
+
+- [Active asset manifest](Assets/Bundle.csv) and [extras manifest](Assets/Extras.csv)
+- [Bundle layout and provenance](Assets/README.md)
+- `Tools\Start-Capture.cmd` for pre-update snapshots and cross-device comparisons
+- [MIT license for the installer code](LICENSE)
+
+The game-derived assets are in the private release. The installer code license does not grant redistribution rights for those assets.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Bundled the desktop’s active custom music, textures, and interface archives, plus a separate library of earlier variants.
+- Replaced the graphical installer with a command-line preview, install, repair, restore, and uninstall.
+- Installed the pack into a separate add-on folder and generated Riivolution routes for the installed Retro Rewind build.
+- Added SHA-256 verification against the active bundle manifest and kept rollback data outside the update folders.
+
 ## 0.1.0
 
 - Added the Windows installer with selective local imports, destination previews, file status updates, progress, and a live log.

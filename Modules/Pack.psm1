@@ -110,6 +110,26 @@ function Get-AssetHash([string]$Path) {
 }
 
 function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
+    if ($Component -in @('Routing', 'LauncherRouting')) {
+        $expected = if ($Component -eq 'Routing') { 'xml/RetroRewind6.xml' } else { 'RetroRewind6.xml' }
+        if ($Relative -ne $expected) { throw 'Unrecognized routing file.' }
+        $root = if ($Component -eq 'Routing') { $Install.RetroRoot } else { Split-Path -Parent $Install.LaunchXml }
+        return (Get-CheckedPath $root $Relative)
+    }
+    if ($Relative -like 'MarvinsTextureMusicPack/*') {
+        $prefix = "MarvinsTextureMusicPack/$Component/"
+        if (!$Relative.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid add-on path.' }
+        $asset = $Relative.Substring($prefix.Length)
+        if ($Component -in @('Music', 'Textures')) {
+            $extensions = if ($Component -eq 'Music') { @('.brstm', '.brsar') } else { @('.szs') }
+            if ($asset -match '[/\\]' -or [IO.Path]::GetExtension($asset) -notin $extensions) {
+                throw "Invalid My Stuff asset path: $Relative"
+            }
+        } elseif ($Component -notin @('RetroUI', 'WiiUI') -or $asset -notin $script:spec.managedPaths.$Component) {
+            throw "Unknown add-on asset: $Relative"
+        }
+        return (Get-CheckedPath (Split-Path -Parent $Install.RetroRoot) $Relative)
+    }
     if ($Component -in @('Music', 'Textures')) {
         $extension = [IO.Path]::GetExtension($Relative)
         $extensions = if ($Component -eq 'Music') { @('.brstm', '.brsar') } else { @('.szs') }
@@ -124,12 +144,17 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
     Get-CheckedPath $root $Relative
 }
 
-function Test-Component($Install, [string]$Component) {
+function Test-Component($Install, [string]$Component, [string]$Relative) {
+    if ($Component -in @('Music','Textures') -and $Relative -like 'MarvinsTextureMusicPack/*') {
+        return ($Install.Version -in $script:spec.retroRewindVersions)
+    }
     switch ($Component) {
         'Music' { $Install.MyStuff }
         'Textures' { $Install.MyStuff }
         'RetroUI' { $Install.RetroUI }
         'WiiUI' { $Install.WiiUI }
+        'Routing' { $Install.Version -in $script:spec.retroRewindVersions }
+        'LauncherRouting' { $Install.Version -in $script:spec.retroRewindVersions }
         default { $false }
     }
 }
@@ -209,7 +234,7 @@ function New-PlanRow($Install, $State, [string]$Component, [string]$Relative, [s
     if (!$payload) { throw "Asset is missing: $Source" }
     $key = "$Component|$Relative"
     $previous = $State.Entries | Where-Object Key -eq $key | Select-Object -First 1
-    $action = if (!(Test-Component $Install $Component)) { 'Compatibility check failed' }
+    $action = if (!(Test-Component $Install $Component $Relative)) { 'Compatibility check failed' }
         elseif ($current -eq $payload) { 'Already present' }
         elseif ($previous -and $previous.InstalledHash -ne $current) { 'Reapply and back up current state' }
         elseif ($current) { 'Replace and back up' }
@@ -296,7 +321,8 @@ function Get-PackRestorePlan {
     $folder = Get-RecoveryFolder $Install $RecoveryRoot
     $state = Read-State $folder
     Complete-Pending $Install $folder $state -Preview
-    foreach ($entry in $state.Entries) {
+    $ordered = $state.Entries | Sort-Object @{Expression={ if ($_.Component -in @('Routing','LauncherRouting')) { 0 } else { 1 } }}
+    foreach ($entry in $ordered) {
         $target = Get-TargetPath $Install $entry.Component $entry.RelativePath
         $current = Get-AssetHash $target
         $managed = $entry.Component -in @('RetroUI', 'WiiUI')
@@ -332,7 +358,8 @@ function Set-Asset([string]$Target, [string]$Blob, [string]$BeforeHash, [string]
 }
 
 function Invoke-PackPlan {
-    param($Install, [object[]]$Plan, [switch]$Restore, [string]$RecoveryRoot, [scriptblock]$Report = {})
+    param($Install, [object[]]$Plan, [switch]$Restore, [switch]$StopOnFailure,
+        [string]$RecoveryRoot, [scriptblock]$Report = {})
     if (@(Get-Process -Name WheelWizardWindows,WheelWizard,Dolphin,RetroRewind,RetroRewind-Nintendo-Bluetooth,WiiCompiled,WiiCompiled-Setup -ErrorAction SilentlyContinue).Count) {
         throw 'Close Wheel Wizard, Retro Rewind, WiiCompiled, and Dolphin before applying file changes.'
     }
@@ -368,7 +395,7 @@ function Invoke-PackPlan {
                     if ($next -and (Get-AssetHash $blob) -ne $next) { throw 'The original backup failed verification.' }
                     $nextRecord = $null
                 } else {
-                    if (!(Test-Component $fresh $row.Component)) { throw 'The compatibility check changed after preview.' }
+                    if (!(Test-Component $fresh $row.Component $row.RelativePath)) { throw 'The compatibility check changed after preview.' }
                     $beforeSource = Get-AssetHash $row.Source
                     if ($beforeSource -ne $row.PayloadHash) { throw 'The imported asset changed after preview.' }
                     $next = $row.PayloadHash
@@ -377,6 +404,9 @@ function Invoke-PackPlan {
                     if ($record -and $record.InstalledHash -eq $current -and
                         $record.RetroVersion -eq $fresh.Version -and $record.SetupVersion -eq $fresh.SetupVersion) {
                         $original = $record.OriginalHash
+                    } elseif ($row.PSObject.Properties['CleanSource'] -and $row.CleanSource) {
+                        [void](Save-Blob $folder $row.CleanSource $row.CleanHash)
+                        $original = $row.CleanHash
                     }
                     $nextRecord = [pscustomobject]@{
                         Key = $row.Key; Component = $row.Component; RelativePath = $row.RelativePath
@@ -401,9 +431,11 @@ function Invoke-PackPlan {
                 $message = $_.Exception.Message
                 & $Report $row 'Failed' $message $true
                 Complete-Pending $fresh $folder $state
+                if ($StopOnFailure) { throw }
             }
         }
     } finally { $lock.Dispose() }
 }
 
-Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder
+. (Join-Path $PSScriptRoot 'Routing.ps1')
+Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-AddonPlan,Test-AddonConfigured
