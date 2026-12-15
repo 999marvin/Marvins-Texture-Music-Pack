@@ -1,10 +1,14 @@
 # Marvin’s Texture & Music Pack
 
-The [complete v0.2.1 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.1) includes the command-line installer and the assets. The private release contains 402 default pack files, 32 optional custom course archives, and 73 additional variants and earlier custom assets. The installer uses the default set automatically.
+The [complete v0.2.2 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.2) includes the command-line installer and the assets. The private release contains 402 default pack files, 32 optional custom course archives, and 73 additional variants and earlier custom assets.
 
 ## Install
 
-Extract the named release ZIP. Open PowerShell in the extracted folder, close the game and launcher, then run:
+Extract the named release ZIP and double-click `Start-Installer.cmd`. The launcher opens the blue Windows PowerShell console, scans the installation and bundled files, then displays the menu. Choose **1** for the standard pack, with course overrides disabled. Close the game and launcher before applying file changes.
+
+The small **installer update** ZIP on the release page is for an existing extracted v0.2.1 pack. Extract it over that folder and keep the existing `Assets\Bundled` directory.
+
+Explicit actions still work from an existing terminal.
 
 ```powershell
 .\Start-Installer.cmd -Action Preview
@@ -15,14 +19,18 @@ The installer detects the typical Windows Retro Rewind and WiiCompiled setup. Pa
 
 The add-on assets go into a dedicated `MarvinsTextureMusicPack` folder next to `RetroRewind6`. The installer adds a separate enabled Riivolution option to the existing pack XML and, if present, the launcher’s XML. Your original game archives, existing MyStuff folder, and saves stay in place. The older WiiCompiled UI assets are routed as fallbacks in the **Retro Rewind** launch profile.
 
-## Test the recovered courses
+## Test the recovered courses offline
+
+Choose **2** in the menu to enable the 32 recovered course overrides. Choose **1** before joining online play. This switches the routing back to the standard profile while keeping the music and visual components installed. The menu shows when its course routes are present in the XML.
+
+The same profiles can be applied from an existing terminal.
 
 ```powershell
 .\Start-Installer.cmd -Action Preview -IncludeCourseOverrides
 .\Start-Installer.cmd -Action Install -IncludeCourseOverrides
 ```
 
-The switch adds all 32 recovered course overrides for an offline test. The installer uses the verified [named and numbered track mappings](Assets/CourseRoutes.json) for Retro Rewind 6.13.5. Launch through your usual Retro Rewind shortcut. After launching, run `.\Start-Installer.cmd -Action Diagnose` to see the loaded XML, active patch count, and installed course routing.
+The installer uses the verified [named and numbered track mappings](Assets/CourseRoutes.json) for Retro Rewind 6.13.5. Launch through your usual Retro Rewind shortcut. After launching, choose **5** in the menu or run `.\Start-Installer.cmd -Action Diagnose` to see the loaded XML, active patch count, and installed course routing.
 
 Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply the test set after a compatible update. Run Install without the switch to return to the default routing, or use Uninstall to restore the previous XML and remove the add-on files.
 

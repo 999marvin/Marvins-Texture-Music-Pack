@@ -137,7 +137,8 @@ function Test-AddonConfigured($Install, [string]$Component, [string]$Relative) {
 }
 
 function Get-AddonPlan {
-    param($Install, [string]$Bundle, [object[]]$Index, [string[]]$Components, $TemporaryFiles, [string]$RecoveryRoot)
+    param($Install, [string]$Bundle, [object[]]$Index, [string[]]$Components, $TemporaryFiles, [string]$RecoveryRoot,
+        [switch]$AssetsOnly, [object[]]$ScannedAssets, [scriptblock]$Scan = {})
     if ($Install.Version -notin $script:spec.retroRewindVersions) {
         throw "Retro Rewind $($Install.Version) needs a verified routing profile. Supported: $($script:spec.retroRewindVersions -join ', ')."
     }
@@ -147,12 +148,21 @@ function Get-AddonPlan {
     $folder = Get-RecoveryFolder $Install $RecoveryRoot
     $state = Read-State $folder
     Complete-Pending $Install $folder $state -Preview
-    $rows = @(foreach ($item in $Index | Where-Object Component -In $Components) {
-        $source = Get-CheckedPath $Bundle $item.Path
-        $row = New-PlanRow $Install $state $item.Component "$script:addonId/$($item.Path)" $source
-        if ($row.PayloadHash -ne $item.SHA256) { throw "Pack asset failed SHA-256 verification: $($item.Path)" }
-        $row
-    })
+    if ($PSBoundParameters.ContainsKey('ScannedAssets')) {
+        $rows = @($ScannedAssets | Where-Object Component -In $Components)
+    } else {
+        $assets = @($Index | Where-Object Component -In $Components)
+        $position = 0
+        $rows = @(foreach ($item in $assets) {
+            & $Scan $item.Path $position $assets.Count
+            $source = Get-CheckedPath $Bundle $item.Path
+            $row = New-PlanRow $Install $state $item.Component "$script:addonId/$($item.Path)" $source
+            if ($row.PayloadHash -ne $item.SHA256) { throw "Pack asset failed SHA-256 verification: $($item.Path)" }
+            $position++
+            $row
+        })
+    }
+    if ($AssetsOnly) { return $rows }
     $routed = @($rows | Where-Object { Test-Component $Install $_.Component $_.RelativePath })
     if (!$routed.Count) { throw 'None of the selected components passed compatibility checks.' }
     $packRow = New-RoutingPlan $Install $state 'Routing' 'xml/RetroRewind6.xml' $routed $TemporaryFiles

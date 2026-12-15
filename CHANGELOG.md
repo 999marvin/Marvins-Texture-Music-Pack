@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Added the blue Windows PowerShell launch experience, a live scan, and an interactive console menu.
+- Gave the standard and offline course profiles separate menu actions. The standard profile disables the add-on’s course routes.
+- Replaced full tables during apply with scan and operation progress. Explicit previews still list each file.
+- Moved the open-game and launcher check ahead of the write plan and report the blocking process names.
+
 ## 0.2.1
 
 - Added the recovered 32-course set as an opt-in CLI test. It routes the verified Retro Rewind slot numbers and their matching base-game course names.

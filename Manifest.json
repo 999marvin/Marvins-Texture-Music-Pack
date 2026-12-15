@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Marvin's Texture & Music Pack",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "retroRewindVersions": ["6.13.5"],
   "wiiCompiledSetupVersions": ["0.9.6"],
   "components": [

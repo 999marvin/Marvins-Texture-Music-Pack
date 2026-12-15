@@ -362,12 +362,17 @@ function Set-Asset([string]$Target, [string]$Blob, [string]$BeforeHash, [string]
     }
 }
 
+function Assert-PackIdle {
+    $running = @(Get-Process -Name WheelWizardWindows,WheelWizard,Dolphin,RetroRewind,
+        RetroRewind-Nintendo-Bluetooth,WiiCompiled,WiiCompiled-Setup -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty ProcessName -Unique)
+    if ($running.Count) { throw "Close these apps before applying file changes: $($running -join ', ')." }
+}
+
 function Invoke-PackPlan {
     param($Install, [object[]]$Plan, [switch]$Restore, [switch]$StopOnFailure,
         [string]$RecoveryRoot, [scriptblock]$Report = {})
-    if (@(Get-Process -Name WheelWizardWindows,WheelWizard,Dolphin,RetroRewind,RetroRewind-Nintendo-Bluetooth,WiiCompiled,WiiCompiled-Setup -ErrorAction SilentlyContinue).Count) {
-        throw 'Close Wheel Wizard, Retro Rewind, WiiCompiled, and Dolphin before applying file changes.'
-    }
+    Assert-PackIdle
     $fresh = Find-PackInstall $Install.Location
     if ($fresh.RetroRoot -ne $Install.RetroRoot -or $fresh.Version -ne $Install.Version -or
         $fresh.SetupVersion -ne $Install.SetupVersion -or $fresh.WiiRoot -ne $Install.WiiRoot) {
@@ -443,4 +448,4 @@ function Invoke-PackPlan {
 }
 
 . (Join-Path $PSScriptRoot 'Routing.ps1')
-Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-AddonPlan,Test-AddonConfigured
+Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-AddonPlan,Test-AddonConfigured,Assert-PackIdle
