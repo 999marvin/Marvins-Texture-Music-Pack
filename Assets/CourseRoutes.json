@@ -1,130 +1,162 @@
 {
   "beginner_course.szs": {
     "namedDisc": "/Race/Course/beginner_course.szs",
-    "retroSlot": "88.szs"
+    "retroSlot": "88.szs",
+    "stockSha256": "8046686CDDE9CD3F743883FBED3C9302D354D6EC18CF5E9266433944A204E47A"
   },
   "boardcross_course.szs": {
     "namedDisc": "/Race/Course/boardcross_course.szs",
-    "retroSlot": "94.szs"
+    "retroSlot": "94.szs",
+    "stockSha256": "7BB6B7ECED19FD426A3FFA7F4928E7D2F5C033ABF1980F851EA1E1DC7883D570"
   },
   "castle_course.szs": {
     "namedDisc": "/Race/Course/castle_course.szs",
-    "retroSlot": "92.szs"
+    "retroSlot": "92.szs",
+    "stockSha256": "C56067BDB60859758514AF959111D05F765B0891854ADBB1DB94EFA072AD0802"
   },
   "desert_course.szs": {
     "namedDisc": "/Race/Course/desert_course.szs",
-    "retroSlot": "100.szs"
+    "retroSlot": "100.szs",
+    "stockSha256": "FA98ABFC650BB5E5D5F4611D6C3BCC72A483C570AC75BD449B60CBCFC8E051A6"
   },
   "factory_course.szs": {
     "namedDisc": "/Race/Course/factory_course.szs",
-    "retroSlot": "91.szs"
+    "retroSlot": "91.szs",
+    "stockSha256": "C6351332AC9ABB33956F9B1A00D55FDAF7A7EF5D1FCCFB2F3CD5CBC5E01738D2"
   },
   "farm_course.szs": {
     "namedDisc": "/Race/Course/farm_course.szs",
-    "retroSlot": "89.szs"
+    "retroSlot": "89.szs",
+    "stockSha256": "38CA05725F06ABB616F11510D08B2A1C8EDBD86918ACDAC0C4DC93ACBF9308BE"
   },
   "kinoko_course.szs": {
     "namedDisc": "/Race/Course/kinoko_course.szs",
-    "retroSlot": "90.szs"
+    "retroSlot": "90.szs",
+    "stockSha256": "8FFCC79073E421C587CCAC27D82D9A8FC5106480A759487FCE5FECEFF50FDCBC"
   },
   "koopa_course.szs": {
     "namedDisc": "/Race/Course/koopa_course.szs",
-    "retroSlot": "102.szs"
+    "retroSlot": "102.szs",
+    "stockSha256": "FD487BBD88BA34023F98F61F5D31BC846BF036BB8045CBB3D85250BB8E2BFAED"
   },
   "old_desert_ds.szs": {
     "namedDisc": "/Race/Course/old_desert_ds.szs",
-    "retroSlot": "76.szs"
+    "retroSlot": "76.szs",
+    "stockSha256": "DE07571DBC48E1701A6AEB3DAFEF67406170243BFD0D6A10136C0A154F69B4D3"
   },
   "old_donkey_64.szs": {
     "namedDisc": "/Race/Course/old_donkey_64.szs",
-    "retroSlot": "32.szs"
+    "retroSlot": "32.szs",
+    "stockSha256": "741D152E38CB17DC44052B9FF3251D0725435045E63AE0B8E8E9C32F2DA04A5F"
   },
   "old_donkey_gc.szs": {
     "namedDisc": "/Race/Course/old_donkey_gc.szs",
-    "retroSlot": "67.szs"
+    "retroSlot": "67.szs",
+    "stockSha256": "6C4064F72CC0445553E57EE5D0D8FD53005F6E82A1326744C373E192E1941270"
   },
   "old_falls_ds.szs": {
     "namedDisc": "/Race/Course/old_falls_ds.szs",
-    "retroSlot": "73.szs"
+    "retroSlot": "73.szs",
+    "stockSha256": "B14CB11A00A7105B85A0BE5D284F2F1617F158522537C227C700F7A9290B5C9A"
   },
   "old_garden_ds.szs": {
     "namedDisc": "/Race/Course/old_garden_ds.szs",
-    "retroSlot": "85.szs"
+    "retroSlot": "85.szs",
+    "stockSha256": "F73848562A6393AA7DE8E58A9272DB44C634BD5C50B07CF94784795B7C6587DD"
   },
   "old_heyho_gba.szs": {
     "namedDisc": "/Race/Course/old_heyho_gba.szs",
-    "retroSlot": "37.szs"
+    "retroSlot": "37.szs",
+    "stockSha256": "26FA7DEC98BAA5C9B210951CBC967BF35984D658030BC586C38492E39EA78DE6"
   },
   "old_koopa_64.szs": {
     "namedDisc": "/Race/Course/old_koopa_64.szs",
-    "retroSlot": "31.szs"
+    "retroSlot": "31.szs",
+    "stockSha256": "7AF0E01F7FC62657C13A34042254C3E4B2513C0D94053AB311267AEB436D02DF"
   },
   "old_koopa_gba.szs": {
     "namedDisc": "/Race/Course/old_koopa_gba.szs",
-    "retroSlot": "51.szs"
+    "retroSlot": "51.szs",
+    "stockSha256": "6750656CAFE06A252405C54DA76DAFCE9C38D5675EEBBDD32AADFCC897ECBC83"
   },
   "old_mario_64.szs": {
     "namedDisc": "/Race/Course/old_mario_64.szs",
-    "retroSlot": "27.szs"
+    "retroSlot": "27.szs",
+    "stockSha256": "18B30239048640E7A522004775DB02372E6EE3635E2F4804431DE8FA78F7881F"
   },
   "old_mario_gc.szs": {
     "namedDisc": "/Race/Course/old_mario_gc.szs",
-    "retroSlot": "61.szs"
+    "retroSlot": "61.szs",
+    "stockSha256": "1DCCC2C24DBD61EC47F9A2AB8FB6CEBF56A478995401BDBABEE25EDD38F27915"
   },
   "old_mario_sfc.szs": {
     "namedDisc": "/Race/Course/old_mario_sfc.szs",
-    "retroSlot": "9.szs"
+    "retroSlot": "9.szs",
+    "stockSha256": "B82EF6C0571D6479482B189B6D68F5EAE61259799753E55B379A92371C8F9E4E"
   },
   "old_obake_sfc.szs": {
     "namedDisc": "/Race/Course/old_obake_sfc.szs",
-    "retroSlot": "6.szs"
+    "retroSlot": "6.szs",
+    "stockSha256": "087A3D0A8B64226BBA573B0B857EDD3F12F75CCC9FFE06F2907B99694F93761A"
   },
   "old_peach_gc.szs": {
     "namedDisc": "/Race/Course/old_peach_gc.szs",
-    "retroSlot": "57.szs"
+    "retroSlot": "57.szs",
+    "stockSha256": "293275B7904BB2767D9C8F57ED0EBAC27D7C2B733A1868FBC1B2D72EBDC0F24F"
   },
   "old_sherbet_64.szs": {
     "namedDisc": "/Race/Course/old_sherbet_64.szs",
-    "retroSlot": "29.szs"
+    "retroSlot": "29.szs",
+    "stockSha256": "F5A42FD5D72A60EFB88A8708994F6508B62C5F88BDB2FE78AFC0515350D7327A"
   },
   "old_town_ds.szs": {
     "namedDisc": "/Race/Course/old_town_ds.szs",
-    "retroSlot": "77.szs"
+    "retroSlot": "77.szs",
+    "stockSha256": "6D2D6D4DEE7283141473CCA37CBB87572D7DA5D6A3FD21B65E1599F2A34E9C87"
   },
   "old_waluigi_gc.szs": {
     "namedDisc": "/Race/Course/old_waluigi_gc.szs",
-    "retroSlot": "63.szs"
+    "retroSlot": "63.szs",
+    "stockSha256": "06642A9B1818F0E5E3A6E1B31E4891D686855D5DC21489B363E6FBD9215617AE"
   },
   "rainbow_course.szs": {
     "namedDisc": "/Race/Course/rainbow_course.szs",
-    "retroSlot": "103.szs"
+    "retroSlot": "103.szs",
+    "stockSha256": "37935B21DACD08894B9BB80A5FA82B34BCF20819E77F2A08B062C3587528B6F8"
   },
   "ridgehighway_course.szs": {
     "namedDisc": "/Race/Course/ridgehighway_course.szs",
-    "retroSlot": "101.szs"
+    "retroSlot": "101.szs",
+    "stockSha256": "4925F8F717CB201B2D15AA9BFE6BB255F8561DE8395AD03CDBEF4A1226E25BBF"
   },
   "senior_course.szs": {
     "namedDisc": "/Race/Course/senior_course.szs",
-    "retroSlot": "96.szs"
+    "retroSlot": "96.szs",
+    "stockSha256": "A826D622D93B8947D400B554351B441A201E8EFC34390243D260C00CBD438D17"
   },
   "shopping_course.szs": {
     "namedDisc": "/Race/Course/shopping_course.szs",
-    "retroSlot": "93.szs"
+    "retroSlot": "93.szs",
+    "stockSha256": "E3BF8FB85647D909629A88E5018CC6AF0EA2DBC7E621B89FC6B5C3E868681B05"
   },
   "treehouse_course.szs": {
     "namedDisc": "/Race/Course/treehouse_course.szs",
-    "retroSlot": "98.szs"
+    "retroSlot": "98.szs",
+    "stockSha256": "0C4C88FFBD5B8F365D6619D56A3C7AFD5F435BF987038628C8D5D8CBCE35A8C5"
   },
   "truck_course.szs": {
     "namedDisc": "/Race/Course/truck_course.szs",
-    "retroSlot": "95.szs"
+    "retroSlot": "95.szs",
+    "stockSha256": "FFA8C5A7D8C82B7A20BEA54493B5CD0699825ECD798DB9E087CADA02A72AB58E"
   },
   "volcano_course.szs": {
     "namedDisc": "/Race/Course/volcano_course.szs",
-    "retroSlot": "99.szs"
+    "retroSlot": "99.szs",
+    "stockSha256": "8AC2EFE1D0275AD7702A5EB1245D2435ED240B8DC63A17DC52B7A4D964DF4F14"
   },
   "water_course.szs": {
     "namedDisc": "/Race/Course/water_course.szs",
-    "retroSlot": "97.szs"
+    "retroSlot": "97.szs",
+    "stockSha256": "77CEF018F7939E0F785D0ABD61C72C401721F3FE0BEA32FA86BC47B556BC6BC4"
   }
 }

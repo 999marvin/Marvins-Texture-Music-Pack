@@ -1,5 +1,12 @@
 $script:addonId = 'MarvinsTextureMusicPack'
 
+function Get-AddonComponentFolder($Install, [string]$Component) {
+    if ($Component -eq 'Textures' -and $script:spec.assetHolds.PSObject.Properties[$Install.Version]) {
+        return "Textures-$($Install.Version)"
+    }
+    $Component
+}
+
 function Read-RoutingXml([string]$Path) {
     $settings = New-Object Xml.XmlReaderSettings
     $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit
@@ -38,7 +45,9 @@ function Get-OverlayDiscPaths($Xml, $Row, [string]$Asset) {
             $_.GetAttribute('disc').StartsWith('/sound/strm/')
         } | ForEach-Object { $_.GetAttribute('disc') } | Sort-Object -Unique)
         if ($matching.Count) { return $matching }
-        return "/sound/strm/$name"
+        $known = $script:musicRoutes.PSObject.Properties[$name]
+        if (!$known) { throw "No verified music route for $name" }
+        return $known.Value
     }
     if ($Row.Component -eq 'WiiUI') { return "/Scene/UI/$name" }
     if ($Row.Component -eq 'Courses') {
@@ -84,6 +93,7 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
     foreach ($group in @('WiiUI','RetroUI','Textures','Courses','Music')) {
         $selected = @($Assets | Where-Object Component -eq $group)
         if (!$selected.Count) { continue }
+        $folderName = Get-AddonComponentFolder $Install $group
         if ($group -eq 'Courses' -and !$xml.SelectSingleNode(
                 "/wiidisc/patch[@id='RRLoadPack']/folder[@external='/RetroRewind6/Tracks' and @disc='/Race/Course']")) {
             throw "The numbered Retro Rewind track layout needs review at $target"
@@ -96,7 +106,7 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
         [void]$choice.AppendChild($reference)
         [void]$xml.DocumentElement.AppendChild($patch)
         foreach ($row in $selected) {
-            $asset = $row.RelativePath.Substring("$script:addonId/$group/".Length)
+            $asset = $row.RelativePath.Substring("$script:addonId/$folderName/".Length)
             $targets = @(Get-OverlayDiscPaths $xml $row $asset)
             if ($group -eq 'Textures') {
                 $targets = @($xml.SelectNodes('/wiidisc/patch/file') | Where-Object {
@@ -104,18 +114,13 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
                 } | ForEach-Object { $_.GetAttribute('disc') } | Where-Object { $_ } | Sort-Object -Unique)
             }
             if ($group -eq 'RetroUI' -and !$targets.Count) { throw "No verified destination for $asset in $target" }
-            if ($group -eq 'Courses') {
-                $slot = $script:courseRoutes.PSObject.Properties[$asset].Value.retroSlot
-                $original = Get-CheckedPath $Install.RetroRoot "Tracks/$slot"
-                if (!(Test-Path -LiteralPath $original -PathType Leaf)) { throw "Required Retro Rewind track slot is missing: $original" }
-            }
             foreach ($disc in $targets) {
                 Add-PatchFile $xml $patch $disc "/$($row.RelativePath)" -ExistingOnly:($group -eq 'Courses')
             }
         }
         if ($group -eq 'Textures') {
             $folder = $xml.CreateElement('folder')
-            $folder.SetAttribute('external', "/$script:addonId/Textures")
+            $folder.SetAttribute('external', "/$script:addonId/$folderName")
             $folder.SetAttribute('recursive', 'true')
             [void]$patch.AppendChild($folder)
         }
@@ -148,6 +153,8 @@ function Get-AddonPlan {
     $folder = Get-RecoveryFolder $Install $RecoveryRoot
     $state = Read-State $folder
     Complete-Pending $Install $folder $state -Preview
+    $profileHolds = $script:spec.assetHolds.PSObject.Properties[$Install.Version]
+    $heldAssets = if ($profileHolds) { @($profileHolds.Value) } else { @() }
     if ($PSBoundParameters.ContainsKey('ScannedAssets')) {
         $rows = @($ScannedAssets | Where-Object Component -In $Components)
     } else {
@@ -156,15 +163,32 @@ function Get-AddonPlan {
         $rows = @(foreach ($item in $assets) {
             & $Scan $item.Path $position $assets.Count
             $source = Get-CheckedPath $Bundle $item.Path
-            $row = New-PlanRow $Install $state $item.Component "$script:addonId/$($item.Path)" $source
+            $componentFolder = Get-AddonComponentFolder $Install $item.Component
+            $name = $item.Path.Substring($item.Component.Length + 1)
+            $row = New-PlanRow $Install $state $item.Component "$script:addonId/$componentFolder/$name" $source
             if ($row.PayloadHash -ne $item.SHA256) { throw "Pack asset failed SHA-256 verification: $($item.Path)" }
+            $allowed = Test-Component $Install $row.Component $row.RelativePath
+            if ($item.Path -in $heldAssets) {
+                $row.Status = 'Skipped'
+                $row.Action = "Keep $($Install.Version) race HUD"
+                $allowed = $false
+            }
+            $row | Add-Member -NotePropertyName RouteAllowed -NotePropertyValue $allowed
             $position++
             $row
         })
     }
     if ($AssetsOnly) { return $rows }
-    $routed = @($rows | Where-Object { Test-Component $Install $_.Component $_.RelativePath })
+    $routed = @($rows | Where-Object RouteAllowed)
     if (!$routed.Count) { throw 'None of the selected components passed compatibility checks.' }
+    foreach ($row in $routed | Where-Object Component -eq 'Courses') {
+        $name = [IO.Path]::GetFileName($row.RelativePath)
+        $course = $script:courseRoutes.PSObject.Properties[$name].Value
+        $original = Get-CheckedPath $Install.RetroRoot "Tracks/$($course.retroSlot)"
+        if ((Get-AssetHash $original) -ne $course.stockSha256) {
+            throw "Offline course slot $($course.retroSlot) differs from the verified original for $name. Use the standard profile."
+        }
+    }
     $packRow = New-RoutingPlan $Install $state 'Routing' 'xml/RetroRewind6.xml' $routed $TemporaryFiles
     $launcherRow = if ($Install.LaunchXml -and (Test-Path -LiteralPath $Install.LaunchXml -PathType Leaf)) {
         New-RoutingPlan $Install $state 'LauncherRouting' 'RetroRewind6.xml' $routed $TemporaryFiles

@@ -2,6 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script:spec = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Manifest.json') -Raw | ConvertFrom-Json
 $script:courseRoutes = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Assets\CourseRoutes.json') -Raw | ConvertFrom-Json
+$script:musicRoutes = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Assets\MusicRoutes.json') -Raw | ConvertFrom-Json
 
 function Get-PackManifest { $script:spec }
 
@@ -118,7 +119,13 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
         return (Get-CheckedPath $root $Relative)
     }
     if ($Relative -like 'MarvinsTextureMusicPack/*') {
-        $prefix = "MarvinsTextureMusicPack/$Component/"
+        $folder = $Component
+        if ($Component -eq 'Textures' -and $Relative -match '^MarvinsTextureMusicPack/Textures-(?<build>[0-9]+\.[0-9]+\.[0-9]+)/') {
+            $build = $Matches['build']
+            if (!$script:spec.assetHolds.PSObject.Properties[$build]) { throw "Unknown texture profile: $build" }
+            $folder = "Textures-$build"
+        }
+        $prefix = "MarvinsTextureMusicPack/$folder/"
         if (!$Relative.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid add-on path.' }
         $asset = $Relative.Substring($prefix.Length)
         if ($Component -in @('Music', 'Textures')) {

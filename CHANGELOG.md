@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Added the Retro Rewind 6.14.0 routing profile and recognized WiiCompiled setup 0.9.11.
+- Kept the updated 6.14.0 race HUD, isolated its texture folder from earlier imports, and preserved the original music path casing.
+- Added SHA-256 checks for the 32 verified stock course slots before turning on the offline overrides.
+
 ## 0.2.2
 
 - Added the blue Windows PowerShell launch experience, a live scan, and an interactive console menu.

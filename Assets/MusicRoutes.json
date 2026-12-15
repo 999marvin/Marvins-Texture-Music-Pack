@@ -1,0 +1,227 @@
+{
+  "n_circuit32_f.brstm": [
+    "/sound/strm/n_Circuit32_f.brstm"
+  ],
+  "n_circuit32_n.brstm": [
+    "/sound/strm/n_Circuit32_n.brstm"
+  ],
+  "n_daisy32_f.brstm": [
+    "/sound/strm/n_Daisy32_f.brstm"
+  ],
+  "n_daisy32_n.brstm": [
+    "/sound/strm/n_Daisy32_n.brstm"
+  ],
+  "n_farm_f.brstm": [
+    "/sound/strm/n_Farm_F.brstm"
+  ],
+  "n_farm_n.brstm": [
+    "/sound/strm/n_Farm_n.brstm"
+  ],
+  "n_kinoko_f.brstm": [
+    "/sound/strm/n_Kinoko_F.brstm"
+  ],
+  "n_kinoko_n.brstm": [
+    "/sound/strm/n_Kinoko_n.brstm"
+  ],
+  "n_maple_f.brstm": [
+    "/sound/strm/n_maple_F.brstm"
+  ],
+  "n_maple_n.brstm": [
+    "/sound/strm/n_maple_n.brstm"
+  ],
+  "n_rainbow32_f.brstm": [
+    "/sound/strm/n_Rainbow32_f.brstm"
+  ],
+  "n_rainbow32_n.brstm": [
+    "/sound/strm/n_Rainbow32_n.brstm"
+  ],
+  "n_ryuusa_f.brstm": [
+    "/sound/strm/n_ryuusa_F.brstm"
+  ],
+  "n_ryuusa_n.brstm": [
+    "/sound/strm/n_ryuusa_n.brstm"
+  ],
+  "n_shopping32_f.brstm": [
+    "/sound/strm/n_Shopping32_f.brstm"
+  ],
+  "n_shopping32_n.brstm": [
+    "/sound/strm/n_Shopping32_n.brstm"
+  ],
+  "n_snowboard32_f.brstm": [
+    "/sound/strm/n_Snowboard32_F.brstm"
+  ],
+  "n_snowboard32_n.brstm": [
+    "/sound/strm/n_Snowboard32_n.brstm"
+  ],
+  "n_volcano32_f.brstm": [
+    "/sound/strm/n_Volcano32_f.brstm"
+  ],
+  "n_volcano32_n.brstm": [
+    "/sound/strm/n_Volcano32_n.brstm"
+  ],
+  "o_Crs_In_Fan.brstm": [
+    "/sound/strm/o_Crs_In_Fan.brstm"
+  ],
+  "o_Crs_In_Fan_battle.brstm": [
+    "/sound/strm/o_Crs_In_Fan_battle.brstm"
+  ],
+  "o_Crs_In_Fan_Wifi.brstm": [
+    "/sound/strm/o_Crs_In_Fan_Wifi.brstm"
+  ],
+  "o_FanfareGP1_32.brstm": [
+    "/sound/strm/o_FanfareGP1_32.brstm"
+  ],
+  "o_FanfareGP1_only32.brstm": [
+    "/sound/strm/o_FanfareGP1_only32.brstm"
+  ],
+  "o_FanfareGP2_32.brstm": [
+    "/sound/strm/o_FanfareGP2_32.brstm"
+  ],
+  "o_FanfareGP2_only32.brstm": [
+    "/sound/strm/o_FanfareGP2_only32.brstm"
+  ],
+  "o_FanfareGPdame_32.brstm": [
+    "/sound/strm/o_FanfareGPdame_32.brstm"
+  ],
+  "o_FanfareGPdame_only32.brstm": [
+    "/sound/strm/o_FanfareGPdame_only32.brstm"
+  ],
+  "o_Wi-Fi_waiting32.brstm": [
+    "/sound/strm/o_Wi-Fi_waiting32.brstm"
+  ],
+  "offline_bg.brstm": [
+    "/sound/strm/offline_bg.brstm"
+  ],
+  "r_64_circuit32_f.brstm": [
+    "/sound/strm/r_64_Circuit32_f.brstm"
+  ],
+  "r_64_circuit32_n.brstm": [
+    "/sound/strm/r_64_Circuit32_n.brstm"
+  ],
+  "r_64_jungle32_f.brstm": [
+    "/sound/strm/r_64_Jungle32_f.brstm"
+  ],
+  "r_64_jungle32_n.brstm": [
+    "/sound/strm/r_64_Jungle32_n.brstm"
+  ],
+  "r_64_kuppa32_f.brstm": [
+    "/sound/strm/r_64_Kuppa32_f.brstm"
+  ],
+  "r_64_kuppa32_n.brstm": [
+    "/sound/strm/r_64_Kuppa32_n.brstm"
+  ],
+  "r_64_sherbet32_f.brstm": [
+    "/sound/strm/r_64_Sherbet32_f.brstm"
+  ],
+  "r_64_sherbet32_n.brstm": [
+    "/sound/strm/r_64_Sherbet32_n.brstm"
+  ],
+  "r_agb_beach32_f.brstm": [
+    "/sound/strm/r_AGB_Beach32_f.brstm"
+  ],
+  "r_agb_beach32_n.brstm": [
+    "/sound/strm/r_AGB_Beach32_n.brstm"
+  ],
+  "r_agb_kuppa32_f.brstm": [
+    "/sound/strm/r_AGB_Kuppa32_f.brstm"
+  ],
+  "r_agb_kuppa32_n.brstm": [
+    "/sound/strm/r_AGB_Kuppa32_n.brstm"
+  ],
+  "r_ds_desert32_f.brstm": [
+    "/sound/strm/r_DS_Desert32_f.brstm"
+  ],
+  "r_ds_desert32_n.brstm": [
+    "/sound/strm/r_DS_Desert32_n.brstm"
+  ],
+  "r_ds_garden32_f.brstm": [
+    "/sound/strm/r_DS_Garden32_f.brstm"
+  ],
+  "r_ds_garden32_n.brstm": [
+    "/sound/strm/r_DS_Garden32_n.brstm"
+  ],
+  "r_ds_jungle32_f.brstm": [
+    "/sound/strm/r_DS_Jungle32_f.brstm"
+  ],
+  "r_ds_jungle32_n.brstm": [
+    "/sound/strm/r_DS_Jungle32_n.brstm"
+  ],
+  "r_ds_town32_f.brstm": [
+    "/sound/strm/r_DS_Town32_f.brstm"
+  ],
+  "r_ds_town32_n.brstm": [
+    "/sound/strm/r_DS_Town32_n.brstm"
+  ],
+  "r_gc_beach32_f.brstm": [
+    "/sound/strm/r_GC_Beach32_f.brstm"
+  ],
+  "r_gc_beach32_n.brstm": [
+    "/sound/strm/r_GC_Beach32_n.brstm"
+  ],
+  "r_gc_circuit32_f.brstm": [
+    "/sound/strm/r_GC_Circuit32_f.brstm"
+  ],
+  "r_gc_circuit32_n.brstm": [
+    "/sound/strm/r_GC_Circuit32_n.brstm"
+  ],
+  "r_gc_mountain32_f.brstm": [
+    "/sound/strm/r_GC_Mountain32_f.brstm"
+  ],
+  "r_gc_mountain32_n.brstm": [
+    "/sound/strm/r_GC_Mountain32_n.brstm"
+  ],
+  "r_gc_stadium32_f.brstm": [
+    "/sound/strm/r_GC_Stadium32_f.brstm"
+  ],
+  "r_gc_stadium32_n.brstm": [
+    "/sound/strm/r_GC_Stadium32_n.brstm"
+  ],
+  "r_sfc_circuit32_f.brstm": [
+    "/sound/strm/r_SFC_Circuit32_f.brstm"
+  ],
+  "r_sfc_circuit32_n.brstm": [
+    "/sound/strm/r_SFC_Circuit32_n.brstm"
+  ],
+  "r_sfc_obake32_f.brstm": [
+    "/sound/strm/r_SFC_Obake32_f.brstm"
+  ],
+  "r_sfc_obake32_n.brstm": [
+    "/sound/strm/r_SFC_Obake32_n.brstm"
+  ],
+  "STRM_N_DESERT_F.brstm": [
+    "/sound/strm/STRM_N_DESERT_F.brstm"
+  ],
+  "STRM_N_DESERT_N.brstm": [
+    "/sound/strm/STRM_N_DESERT_N.brstm"
+  ],
+  "STRM_N_FACTORY_F.brstm": [
+    "/sound/strm/STRM_N_FACTORY_F.brstm"
+  ],
+  "STRM_N_FACTORY_N.brstm": [
+    "/sound/strm/STRM_N_FACTORY_N.brstm"
+  ],
+  "STRM_N_KOOPA_F.brstm": [
+    "/sound/strm/STRM_N_KOOPA_F.brstm"
+  ],
+  "STRM_N_KOOPA_N.brstm": [
+    "/sound/strm/STRM_N_KOOPA_N.brstm"
+  ],
+  "STRM_N_RIDGEHIGHWAY_F.brstm": [
+    "/sound/strm/STRM_N_RIDGEHIGHWAY_F.brstm"
+  ],
+  "STRM_N_RIDGEHIGHWAY_N.brstm": [
+    "/sound/strm/STRM_N_RIDGEHIGHWAY_N.brstm"
+  ],
+  "STRM_N_TRUCK_F.brstm": [
+    "/sound/strm/STRM_N_TRUCK_F.brstm"
+  ],
+  "STRM_N_TRUCK_N.brstm": [
+    "/sound/strm/STRM_N_TRUCK_N.brstm"
+  ],
+  "STRM_N_WATER_F.brstm": [
+    "/sound/strm/STRM_N_WATER_F.brstm"
+  ],
+  "STRM_N_WATER_N.brstm": [
+    "/sound/strm/STRM_N_WATER_N.brstm"
+  ]
+}

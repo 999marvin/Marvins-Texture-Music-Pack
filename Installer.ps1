@@ -31,6 +31,9 @@ function Write-InstallContext($Install) {
     if ($Install.Version) { Write-Host "Retro Rewind $($Install.Version) at $($Install.RetroRoot)" }
     else { Write-Host "Retro Rewind version.txt was not found at $($Install.RetroRoot)." -ForegroundColor Yellow }
     if ($Install.WiiDetected) { Write-Host "WiiCompiled setup $($Install.SetupVersion)" }
+    if ($Install.Version -and $script:manifest.assetHolds.PSObject.Properties[$Install.Version]) {
+        Write-Host "The $($Install.Version) profile keeps the current race HUD. Older race HUD overrides are skipped."
+    }
 }
 
 function Read-AddonPlan($Install, [string[]]$Selection, $TemporaryFiles, [object[]]$ScannedAssets, [switch]$AssetsOnly) {
