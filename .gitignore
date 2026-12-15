@@ -1,0 +1,4 @@
+/Assets/Local/
+/dist/
+*.user
+*.log

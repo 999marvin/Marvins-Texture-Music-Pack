@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "name": "Marvin's Texture & Music Pack",
+  "version": "0.1.0",
+  "retroRewindVersions": ["6.13.5"],
+  "wiiCompiledSetupVersions": ["0.9.6"],
+  "components": [
+    { "id": "Music", "label": "Music and voices", "default": true },
+    { "id": "Textures", "label": "My Stuff textures and models", "default": true },
+    { "id": "RetroUI", "label": "Retro Rewind HUD and menus", "default": false },
+    { "id": "WiiUI", "label": "WiiCompiled base-game UI", "default": false }
+  ],
+  "managedPaths": {
+    "RetroUI": [
+      "Assets/RaceAssets.szs",
+      "Language/GER/Assets/RaceAssets.szs",
+      "Language/GER/UI/Race_G.szs",
+      "UI/Channel.szs",
+      "UI/Font.szs",
+      "UI/Globe.szs",
+      "UI/MenuMulti.szs",
+      "UI/MenuOther.szs",
+      "UI/MenuSingle.szs",
+      "UI/Race.szs",
+      "UI/Race_U.szs",
+      "UI/Title.szs"
+    ],
+    "WiiUI": [
+      "Event.szs",
+      "MenuOther.szs",
+      "Race.szs",
+      "Race_E.szs",
+      "Race_G.szs"
+    ]
+  }
+}
