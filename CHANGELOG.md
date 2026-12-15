@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4
+
+- Restored the saved MKDD item-box placement on Retro Rewind 6.14.0 through separate Riivolution overlays generated from each installed race archive.
+- Added console pages for file previews, diagnostics, restore selection, and operation results.
+- Saved per-file outcomes and skip reasons to viewable operation logs.
+- Added a warning when a game update or external edit changes the registered routing.
+
 ## 0.2.3
 
 - Added the Retro Rewind 6.14.0 routing profile and recognized WiiCompiled setup 0.9.11.

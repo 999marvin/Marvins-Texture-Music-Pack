@@ -133,6 +133,8 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
             if ($asset -match '[/\\]' -or [IO.Path]::GetExtension($asset) -notin $extensions) {
                 throw "Invalid My Stuff asset path: $Relative"
             }
+        } elseif ($Component -eq 'HudLayout') {
+            if (!$script:raceHudSources.Contains($asset)) { throw "Unknown HUD asset: $Relative" }
         } elseif ($Component -eq 'Courses') {
             if (!$script:courseRoutes.PSObject.Properties[$asset] -or $asset -match '[/\\]') {
                 throw "Unknown course asset: $Relative"
@@ -165,6 +167,7 @@ function Test-Component($Install, [string]$Component, [string]$Relative) {
         'Textures' { $Install.MyStuff }
         'RetroUI' { $Install.RetroUI }
         'WiiUI' { $Install.WiiUI }
+        'HudLayout' { $Install.Version -eq '6.14.0' }
         'Routing' { $Install.Version -in $script:spec.retroRewindVersions }
         'LauncherRouting' { $Install.Version -in $script:spec.retroRewindVersions }
         default { $false }
@@ -187,6 +190,20 @@ function Read-State([string]$Folder) {
         Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
     } else {
         [pscustomobject]@{ Entries = @(); Pending = $null }
+    }
+}
+
+function Get-PackRoutingNotice($Install) {
+    if (!$Install.Version) { return }
+    $state = Read-State (Get-RecoveryFolder $Install)
+    foreach ($entry in $state.Entries | Where-Object { $_.Component -in @('Routing', 'LauncherRouting') }) {
+        $path = Get-TargetPath $Install $entry.Component $entry.RelativePath
+        if ($entry.RetroVersion -ne $Install.Version -or (Get-AssetHash $path) -ne $entry.InstalledHash) {
+            if ($Install.Version -in $script:spec.retroRewindVersions) {
+                return 'Retro Rewind routing changed since installation. Choose Install or repair standard pack to reapply it.'
+            }
+            return 'Retro Rewind was updated. The installed version needs a verified routing profile.'
+        }
     }
 }
 
@@ -391,6 +408,13 @@ function Invoke-PackPlan {
     try {
         $state = Read-State $folder
         Complete-Pending $fresh $folder $state
+        if (!$Restore) {
+            foreach ($row in $Plan | Where-Object { $_.PSObject.Properties['BasePath'] }) {
+                if ((Get-AssetHash $row.BasePath) -ne $row.BaseHash) {
+                    throw "The race archive changed since preview: $($row.BasePath)"
+                }
+            }
+        }
         foreach ($row in $Plan) {
             if ($row.Status -ne 'Ready') {
                 & $Report $row 'Skipped' $row.Action $true
@@ -432,8 +456,8 @@ function Invoke-PackPlan {
                     }
                 }
                 if ($current) {
-                    [void](Save-Blob $folder $target $current)
-                    & $Report $row 'Backed up' 'Verified the previous file' $false
+                    $backup = Save-Blob $folder $target $current
+                    & $Report $row 'Backed up' "Verified recovery copy at $backup" $false
                 }
                 $state.Pending = [pscustomobject]@{
                     Key = $row.Key; Component = $row.Component; RelativePath = $row.RelativePath
@@ -443,7 +467,8 @@ function Invoke-PackPlan {
                 Set-Asset $target $blob $current $next
                 Complete-Pending $fresh $folder $state
                 $status = if ($Restore) { 'Restored' } else { 'Patched' }
-                & $Report $row $status '' $true
+                $detail = if ($next) { "Verified SHA-256 $next" } else { 'Removed the file added by the installer.' }
+                & $Report $row $status $detail $true
             } catch {
                 $message = $_.Exception.Message
                 & $Report $row 'Failed' $message $true
@@ -455,4 +480,5 @@ function Invoke-PackPlan {
 }
 
 . (Join-Path $PSScriptRoot 'Routing.ps1')
-Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-AddonPlan,Test-AddonConfigured,Assert-PackIdle
+. (Join-Path $PSScriptRoot 'RaceHud.ps1')
+Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-PackRoutingNotice,Get-AddonPlan,Test-AddonConfigured,Assert-PackIdle

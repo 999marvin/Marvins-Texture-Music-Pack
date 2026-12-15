@@ -50,6 +50,7 @@ function Get-OverlayDiscPaths($Xml, $Row, [string]$Asset) {
         return $known.Value
     }
     if ($Row.Component -eq 'WiiUI') { return "/Scene/UI/$name" }
+    if ($Row.Component -eq 'HudLayout') { return "/$name" }
     if ($Row.Component -eq 'Courses') {
         $course = $script:courseRoutes.PSObject.Properties[$name].Value
         if ($course.namedDisc -ne "/Race/Course/$name" -or $course.retroSlot -notmatch '^\d+\.szs$') {
@@ -90,7 +91,7 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
     $choice.SetAttribute('name', 'Enabled')
     [void]$option.AppendChild($choice)
     [void]$section.AppendChild($option)
-    foreach ($group in @('WiiUI','RetroUI','Textures','Courses','Music')) {
+    foreach ($group in @('WiiUI','RetroUI','Textures','HudLayout','Courses','Music')) {
         $selected = @($Assets | Where-Object Component -eq $group)
         if (!$selected.Count) { continue }
         $folderName = Get-AddonComponentFolder $Install $group
@@ -179,6 +180,9 @@ function Get-AddonPlan {
         })
     }
     if ($AssetsOnly) { return $rows }
+    if ($Install.Version -eq '6.14.0' -and 'RetroUI' -in $Components) {
+        $rows += @(Get-RaceHudPlan $Install $state $Bundle $TemporaryFiles)
+    }
     $routed = @($rows | Where-Object RouteAllowed)
     if (!$routed.Count) { throw 'None of the selected components passed compatibility checks.' }
     foreach ($row in $routed | Where-Object Component -eq 'Courses') {

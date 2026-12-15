@@ -17,6 +17,87 @@ function Read-ComponentSelection {
     }
 }
 
+function Show-PackPages {
+    param([string]$Title, [object[]]$Items, [switch]$SelectFile)
+    if (!$Items.Count) {
+        Write-Host "`n$Title"
+        Write-Host 'No entries.'
+        [void](Read-Host 'Press Enter to go back')
+        return
+    }
+    $pageSize = 10
+    $page = 0
+    $pageCount = [int][Math]::Ceiling($Items.Count / $pageSize)
+    while ($true) {
+        Write-Host "`n$Title  [$($page + 1)/$pageCount]" -ForegroundColor Cyan
+        $start = $page * $pageSize
+        $end = [Math]::Min($start + $pageSize, $Items.Count)
+        for ($index = $start; $index -lt $end; $index++) {
+            $item = $Items[$index]
+            if ($item -is [string]) { Write-Host $item; continue }
+            $number = if ($SelectFile -and $item.Status -eq 'Ready') { "[$($index + 1)] " } else { '' }
+            Write-Host "$number$($item.Status)  $($item.RelativePath)"
+            Write-Host "    $($item.Reason)"
+        }
+        $prompt = 'P Previous | N Next | B Back'
+        if ($SelectFile) { $prompt += ' | File number to restore' }
+        $answer = Read-Host $prompt
+        if (!$answer -or $answer -eq 'b') { return }
+        if ($answer -eq 'p') { $page = [Math]::Max(0, $page - 1); continue }
+        if ($answer -eq 'n') { $page = [Math]::Min($pageCount - 1, $page + 1); continue }
+        $number = 0
+        if ($SelectFile -and [int]::TryParse($answer, [ref]$number) -and $number -gt $start -and
+            $number -le $end -and $Items[$number - 1].Status -eq 'Ready') { return $Items[$number - 1].Key }
+    }
+}
+
+function Show-PackLog([string]$Path) {
+    Show-PackPages -Title ([IO.Path]::GetFileName($Path)) -Items @(Get-Content -LiteralPath $Path -Encoding UTF8)
+}
+
+function Show-RecentPackLogs {
+    $logs = @(Get-ChildItem -LiteralPath (Get-PackLogFolder) -Filter 'Marvin-Pack-*.log' -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 10)
+    if (!$logs.Count) { Show-PackPages -Title 'Recent logs'; return }
+    while ($true) {
+        Write-Host "`nRecent logs" -ForegroundColor Cyan
+        for ($index = 0; $index -lt $logs.Count; $index++) {
+            Write-Host "  $($index + 1)  $($logs[$index].Name)"
+        }
+        $answer = Read-Host 'Log number | B Back'
+        if (!$answer -or $answer -eq 'b') { return }
+        $number = 0
+        if ([int]::TryParse($answer, [ref]$number) -and $number -ge 1 -and $number -le $logs.Count) {
+            Show-PackLog $logs[$number - 1].FullName
+        }
+    }
+}
+
+function Show-PackResult($Result) {
+    do {
+        Write-Host "`n$($Result.Mode) results" -ForegroundColor Cyan
+        if ($Result.Error) { Write-Warning $Result.Error }
+        $ready = @($Result.Files | Where-Object Status -eq 'Ready').Count
+        if ($ready) { Write-Host "Ready: $ready" }
+        if ($Result.Files.Count) {
+            Write-Host "Changed: $($Result.Changed)   Backed up: $($Result.BackedUp)   Skipped: $($Result.Skipped)   Failed: $($Result.Failed)   Not run: $($Result.Unprocessed)"
+            foreach ($group in $Result.Files | Where-Object Status -eq 'Skipped' | Group-Object Reason) {
+                Write-Host "  $($group.Count)  $($group.Name)"
+            }
+        }
+        if ($Result.Lines.Count -le 6) { $Result.Lines | ForEach-Object { Write-Host $_ } }
+        Write-Host "Log: $($Result.Log.Path)"
+        if ($Result.Log.WriteFailed) { Write-Warning 'This log is incomplete.' }
+        $answer = Read-Host 'F File results | S Skipped files | D Details | L Full log | B Menu'
+        switch ($answer) {
+            'f' { Show-PackPages -Title 'File results' -Items $Result.Files.ToArray() }
+            's' { Show-PackPages -Title 'Skipped files' -Items @($Result.Files | Where-Object Status -eq 'Skipped') }
+            'd' { Show-PackPages -Title 'Details' -Items $Result.Lines }
+            'l' { Show-PackLog $Result.Log.Path }
+        }
+    } while ($answer -and $answer -ne 'b')
+}
+
 function Start-PackMenu([string]$Location) {
     try {
         $Host.UI.RawUI.WindowTitle = "Marvin's Texture & Music Pack"
@@ -39,6 +120,8 @@ function Start-PackMenu([string]$Location) {
                 Write-Host 'Searching for Retro Rewind and WiiCompiled...'
                 $install = Find-PackInstall $Location
                 Write-InstallContext $install
+                $notice = Get-PackRoutingNotice $install
+                if ($notice) { Write-Warning $notice }
                 if ($install.Version) {
                     $scanned = @(Read-AddonPlan $install $script:courseSelection $null $null -AssetsOnly)
                     $ready = @($scanned | Where-Object Status -eq 'Ready').Count
@@ -65,11 +148,13 @@ function Start-PackMenu([string]$Location) {
         Write-Host '  5  Diagnose the latest launch'
         Write-Host '  6  Restore an individual file'
         Write-Host '  7  Uninstall the pack'
+        Write-Host '  8  View recent logs'
         Write-Host '  C  Change installation folder'
         Write-Host '  R  Rescan'
         Write-Host '  0  Exit'
         $answer = Read-Host 'Choose an option'
         if ($null -eq $answer -or $answer -eq '0') { return }
+        if ($answer -eq '8') { Show-RecentPackLogs; continue }
         if ($answer -eq 'r') { $rescan = $true; continue }
         if ($answer -eq 'c') {
             $path = Read-Host 'Enter the CT-MKWII or RetroRewind6 folder'
@@ -96,8 +181,9 @@ function Start-PackMenu([string]$Location) {
                 }
                 '5' { $mode = 'Diagnose' }
                 '6' {
-                    Invoke-InstallerAction -Install $install -Mode 'Restore'
-                    $target = Read-Host 'Enter a displayed relative path, or press Enter to go back'
+                    $preview = Invoke-InstallerAction -Install $install -Mode 'Restore' -Page
+                    if ($preview.Error -or !$preview.Files.Count) { Show-PackResult $preview; continue }
+                    $target = Show-PackPages -Title 'Restore an individual file' -Items $preview.Files.ToArray() -SelectFile
                     if ($target) { $mode = 'Restore' }
                 }
                 '7' { $mode = 'Uninstall' }
@@ -105,13 +191,13 @@ function Start-PackMenu([string]$Location) {
             }
             if (!$mode) { continue }
             if ($mode -in @('Install','Restore','Uninstall')) {
-                Assert-PackIdle
                 $rescan = $true
             }
             if ($mode -eq 'Install' -and 'Courses' -in $selection) {
                 Write-Host 'Offline test: choose option 1 here before starting online play.' -ForegroundColor Yellow
             }
-            Invoke-InstallerAction -Install $install -Mode $mode -Selection $selection -Target $target -ScannedAssets $scanned
+            $result = Invoke-InstallerAction -Install $install -Mode $mode -Selection $selection -Target $target -ScannedAssets $scanned -Page
+            Show-PackResult $result
         } catch { Write-Warning $_.Exception.Message }
     }
 }

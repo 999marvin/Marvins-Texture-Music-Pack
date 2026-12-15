@@ -11,6 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Modules\Pack.psm1') -Force
+. (Join-Path $PSScriptRoot 'Modules\OperationLog.ps1')
 
 $script:manifest = Get-PackManifest
 $script:bundle = Join-Path $PSScriptRoot 'Assets\Bundled'
@@ -32,7 +33,7 @@ function Write-InstallContext($Install) {
     else { Write-Host "Retro Rewind version.txt was not found at $($Install.RetroRoot)." -ForegroundColor Yellow }
     if ($Install.WiiDetected) { Write-Host "WiiCompiled setup $($Install.SetupVersion)" }
     if ($Install.Version -and $script:manifest.assetHolds.PSObject.Properties[$Install.Version]) {
-        Write-Host "The $($Install.Version) profile keeps the current race HUD. Older race HUD overrides are skipped."
+        Write-Host "The $($Install.Version) profile keeps the current race HUD and repairs the MKDD item-box placement."
     }
 }
 
@@ -53,20 +54,38 @@ function Read-AddonPlan($Install, [string[]]$Selection, $TemporaryFiles, [object
 }
 
 function Invoke-InstallerAction {
-    param($Install, [string]$Mode, [string[]]$Selection, [string]$Target, [object[]]$ScannedAssets)
+    param($Install, [string]$Mode, [string[]]$Selection, [string]$Target, [object[]]$ScannedAssets, [switch]$Page)
+    $log = New-PackOperationLog $Install $Mode $Selection $Target
+    $result = [pscustomobject]@{
+        Mode = $Mode; Log = $log; Files = [Collections.Generic.List[object]]::new()
+        Changed = 0; Skipped = 0; Failed = 0; Unprocessed = 0; BackedUp = 0; Error = $null; Lines = @()
+    }
     if ($Mode -eq 'Diagnose') {
-        $diagnosticRoot = if ($Install.LaunchXml) {
-            Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $Install.LaunchXml))
-        } else { $Install.Location }
-        & (Join-Path $PSScriptRoot 'Tools\Check-RetroRewind-Routing.ps1') -WheelWizardRoot $diagnosticRoot -RetroRewindRoot $Install.RetroRoot
+        try {
+            $diagnosticRoot = if ($Install.LaunchXml) {
+                Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $Install.LaunchXml))
+            } else { $Install.Location }
+            $result.Lines = @(& (Join-Path $PSScriptRoot 'Tools\Check-RetroRewind-Routing.ps1') -WheelWizardRoot $diagnosticRoot -RetroRewindRoot $Install.RetroRoot)
+            foreach ($line in $result.Lines) { Write-PackLog $log 'DIAGNOSE' $line }
+            if ($Page) { return $result }
+            $result.Lines
+        } catch {
+            $result.Error = $_.Exception.Message
+            Write-PackLog $log 'ERROR' $result.Error
+            if ($Page) { return $result }
+            throw
+        } finally {
+            $log.Writer.Dispose()
+            if (!$Page) { Write-Host "Log: $($log.Path)" }
+        }
         return
     }
-    if (!$Install.Version) { throw 'Specify a valid CT-MKWII or RetroRewind6 folder.' }
     $readOnly = $Mode -eq 'Preview' -or ($Mode -eq 'Restore' -and !$Target)
-    if (!$readOnly) { Assert-PackIdle }
-
     $temporaryFiles = [Collections.Generic.List[string]]::new()
+    $plan = @()
     try {
+        if (!$Install.Version) { throw 'Specify a valid CT-MKWII or RetroRewind6 folder.' }
+        if (!$readOnly) { Assert-PackIdle }
         $restore = $Mode -in @('Restore','Uninstall')
         if ($restore) {
             $plan = @(Get-PackRestorePlan $Install)
@@ -78,11 +97,22 @@ function Invoke-InstallerAction {
             $plan = @(Read-AddonPlan $Install $Selection $temporaryFiles $ScannedAssets)
         }
         if (!$plan.Count) {
-            Write-Host 'No matching files are tracked for this operation.'
+            $result.Lines = @('No matching files are tracked for this operation.')
+            Write-PackLog $log 'PLAN' $result.Lines[0]
+            if ($Page) { return $result }
+            Write-Host $result.Lines[0]
             return
         }
         if ($readOnly) {
-            $plan | Format-Table Component, RelativePath, Action, Status -AutoSize | Out-Host
+            foreach ($row in $plan) {
+                $reason = if ($row.Status -eq 'Skipped') {
+                    $result.Skipped++
+                    Get-PackSkipReason $row.Action
+                } else { $row.Action }
+                Add-PackResultRow $result $row $row.Status $reason $true
+            }
+            if ($Page) { return $result }
+            $result.Files | Format-Table Status, Component, RelativePath, Reason -AutoSize | Out-Host
             return
         }
         if ($Mode -eq 'Uninstall') {
@@ -96,25 +126,54 @@ function Invoke-InstallerAction {
         }
         $total = $plan.Count
         $ready = @($plan | Where-Object Status -eq 'Ready').Count
-        Write-Host "$ready changes ready, $($total - $ready) skipped during preview."
-        $progress = @{ Done = 0; Changed = 0; Skipped = 0 }
+        $summary = "$ready changes ready, $($total - $ready) skipped during preview."
+        Write-Host $summary
+        Write-PackLog $log 'PLAN' $summary
         try {
             Invoke-PackPlan $Install $plan -Restore:$restore -StopOnFailure -Report {
                 param($Row, $Status, $Message, $Done)
-                if ($Done) {
-                    $progress.Done++
-                    if ($Status -eq 'Skipped') { $progress.Skipped++ }
-                    if ($Status -in @('Patched','Restored')) { $progress.Changed++ }
+                switch ($Status) {
+                    'Skipped' { $result.Skipped++; $Message = Get-PackSkipReason $Message }
+                    'Backed up' { $result.BackedUp++ }
+                    'Patched' { $result.Changed++ }
+                    'Restored' { $result.Changed++ }
+                    'Failed' { $result.Failed++ }
                 }
-                $suffix = if ($Message) { " ($Message)" } else { '' }
-                $detail = "$Status $($Row.RelativePath)$suffix"
+                Add-PackResultRow $result $Row $Status $Message $Done
+                $processed = $result.Files.Count
+                $detail = "$Status $($Row.RelativePath) - $Message"
                 if ($Status -eq 'Failed') { Write-Warning $detail }
                 else { Write-Verbose $detail }
-                Write-Progress -Id 2 -Activity "$Mode pack" -Status "$($progress.Done) of $total files processed" -CurrentOperation $detail -PercentComplete ([int](100 * $progress.Done / $total))
+                Write-Progress -Id 2 -Activity "$Mode pack" -Status "$processed of $total files processed" -CurrentOperation $detail -PercentComplete ([int](100 * $processed / $total))
             }
         } finally { Write-Progress -Id 2 -Activity "$Mode pack" -Completed }
-        Write-Host "Finished. Changed $($progress.Changed) files, skipped $($progress.Skipped)."
+        if ($Page) { return $result }
+        Write-Host "Finished. Changed $($result.Changed) files, skipped $($result.Skipped)."
+        foreach ($group in $result.Files | Where-Object Status -eq 'Skipped' | Group-Object Reason) {
+            Write-Host "  $($group.Count)  $($group.Name)"
+        }
+    } catch {
+        $result.Error = $_.Exception.Message
+        Write-PackLog $log 'ERROR' $result.Error
+        if ($Page) { return $result }
+        throw
     } finally {
+        if (!$readOnly -and $result.Error -and $plan.Count) {
+            $processedKeys = @{}
+            foreach ($row in $result.Files) { $processedKeys[$row.Key] = $true }
+            foreach ($row in $plan) {
+                if (!$processedKeys.ContainsKey($row.Key)) {
+                    $result.Unprocessed++
+                    Add-PackResultRow $result $row 'Not run' 'The operation stopped before this file was processed.' $true
+                }
+            }
+        }
+        Write-PackLog $log 'SUMMARY' "Changed $($result.Changed) | Backed up $($result.BackedUp) | Skipped $($result.Skipped) | Failed $($result.Failed) | Not run $($result.Unprocessed)"
+        foreach ($group in $result.Files | Where-Object Status -eq 'Skipped' | Group-Object Reason) {
+            Write-PackLog $log 'SKIP TOTAL' "$($group.Count) | $($group.Name)"
+        }
+        $log.Writer.Dispose()
+        if (!$Page) { Write-Host "Log: $($log.Path)" }
         foreach ($temp in $temporaryFiles) {
             if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
         }
