@@ -32,7 +32,7 @@ function Write-InstallContext($Install) {
     if ($Install.Version) { Write-Host "Retro Rewind $($Install.Version) at $($Install.RetroRoot)" }
     else { Write-Host "Retro Rewind version.txt was not found at $($Install.RetroRoot)." -ForegroundColor Yellow }
     if ($Install.WiiDetected) { Write-Host "WiiCompiled setup $($Install.SetupVersion)" }
-    if ($Install.Version -and $script:manifest.assetHolds.PSObject.Properties[$Install.Version]) {
+    if ($Install.Version -in $script:manifest.raceHudVersions) {
         Write-Host "The $($Install.Version) profile keeps the current race HUD and repairs the MKDD item-box placement."
     }
 }

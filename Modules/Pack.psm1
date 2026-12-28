@@ -167,7 +167,7 @@ function Test-Component($Install, [string]$Component, [string]$Relative) {
         'Textures' { $Install.MyStuff }
         'RetroUI' { $Install.RetroUI }
         'WiiUI' { $Install.WiiUI }
-        'HudLayout' { $Install.Version -eq '6.14.0' }
+        'HudLayout' { $Install.Version -in $script:spec.raceHudVersions }
         'Routing' { $Install.Version -in $script:spec.retroRewindVersions }
         'LauncherRouting' { $Install.Version -in $script:spec.retroRewindVersions }
         default { $false }

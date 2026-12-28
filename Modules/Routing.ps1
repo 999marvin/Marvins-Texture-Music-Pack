@@ -171,7 +171,9 @@ function Get-AddonPlan {
             $allowed = Test-Component $Install $row.Component $row.RelativePath
             if ($item.Path -in $heldAssets) {
                 $row.Status = 'Skipped'
-                $row.Action = "Keep $($Install.Version) race HUD"
+                $row.Action = if ($item.Path -like 'Textures/UIAssets_*.szs') {
+                    "Keep $($Install.Version) localized UI"
+                } else { "Keep $($Install.Version) race HUD" }
                 $allowed = $false
             }
             $row | Add-Member -NotePropertyName RouteAllowed -NotePropertyValue $allowed
@@ -180,7 +182,7 @@ function Get-AddonPlan {
         })
     }
     if ($AssetsOnly) { return $rows }
-    if ($Install.Version -eq '6.14.0' -and 'RetroUI' -in $Components) {
+    if ($Install.Version -in $script:spec.raceHudVersions -and 'RetroUI' -in $Components) {
         $rows += @(Get-RaceHudPlan $Install $state $Bundle $TemporaryFiles)
     }
     $routed = @($rows | Where-Object RouteAllowed)

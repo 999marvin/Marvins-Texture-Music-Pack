@@ -55,6 +55,32 @@ $versionText = if (Test-Path -LiteralPath $version -PathType Leaf) {
 "Configured pack root  $retro"
 "Runtime log folder    $LogRoot"
 
+# WheelWizard applies updates in feed order. Only diagnose here, never install from the feed.
+try {
+    $feed = Invoke-RestMethod -Uri 'https://update.rwfc.net/RetroRewind/RetroRewindVersion.txt' -TimeoutSec 5 -ErrorAction Stop
+    $last = ($feed.Trim() -split '\n')[-1].Trim()
+    if ($last -notmatch '^(\d+\.\d+\.\d+)\s') { throw 'Unexpected release list.' }
+    $latest = [version]$Matches[1]
+    "Latest Retro Rewind   $latest"
+    if ($versionText -match '^\d+\.\d+\.\d+$' -and [version]$versionText -lt $latest) {
+        'Update Retro Rewind in WheelWizard, then close it and repair the standard pack. An older version can cause login error 22010.'
+    }
+} catch { 'Latest Retro Rewind   unavailable. Check for updates in WheelWizard.' }
+
+$fingerprint = Join-Path $wheel 'Recomp\Install\RetroRewind\build-fingerprint.json'
+$code = Join-Path $retro 'Binaries\Code.pul'
+if (Test-Path -LiteralPath $fingerprint -PathType Leaf) {
+    try {
+        $build = Get-Content -LiteralPath $fingerprint -Raw | ConvertFrom-Json
+        if ($build.CodePulSha256 -notmatch '^[a-f0-9]{64}$') { throw 'Missing build hash.' }
+        if (!(Test-Path -LiteralPath $code -PathType Leaf)) {
+            'Code.pul is missing. Repair Retro Rewind in WheelWizard.'
+        } elseif ((Get-FileHash -LiteralPath $code -Algorithm SHA256).Hash -ne $build.CodePulSha256) {
+            'WiiCompiled was built for a different Code.pul. Launch Retro Rewind through WheelWizard to rebuild before playing online.'
+        } else { 'WiiCompiled build     matches the installed Code.pul' }
+    } catch { 'WiiCompiled build     unable to verify Code.pul against the build fingerprint.' }
+}
+
 $myStuff = Join-Path $retro 'MyStuff'
 if (Test-Path -LiteralPath $myStuff -PathType Container) {
     $files = @(Get-ChildItem -LiteralPath $myStuff -File -Recurse -Force)

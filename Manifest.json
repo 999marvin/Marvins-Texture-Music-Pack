@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "name": "Marvin's Texture & Music Pack",
-  "version": "0.2.4",
-  "retroRewindVersions": ["6.13.5", "6.14.0"],
-  "wiiCompiledSetupVersions": ["0.9.6", "0.9.11"],
+  "version": "0.2.5",
+  "retroRewindVersions": ["6.13.5", "6.14.0", "6.14.3"],
+  "wiiCompiledSetupVersions": ["0.9.6", "0.9.11", "0.9.15"],
+  "raceHudVersions": ["6.14.0", "6.14.3"],
   "assetHolds": {
     "6.14.0": [
       "RetroUI/Assets/RaceAssets.szs",
@@ -17,6 +18,31 @@
       "WiiUI/Race.szs",
       "WiiUI/Race_E.szs",
       "WiiUI/Race_G.szs"
+    ],
+    "6.14.3": [
+      "RetroUI/Assets/RaceAssets.szs",
+      "RetroUI/Language/GER/Assets/RaceAssets.szs",
+      "RetroUI/Language/GER/UI/Race_G.szs",
+      "RetroUI/UI/Race.szs",
+      "RetroUI/UI/Race_U.szs",
+      "Textures/Race.szs",
+      "Textures/Race_E.szs",
+      "Textures/Race_G.szs",
+      "WiiUI/Race.szs",
+      "WiiUI/Race_E.szs",
+      "WiiUI/Race_G.szs",
+      "Textures/UIAssets_AS.szs",
+      "Textures/UIAssets_C.szs",
+      "Textures/UIAssets_D.szs",
+      "Textures/UIAssets_ES.szs",
+      "Textures/UIAssets_F.szs",
+      "Textures/UIAssets_FI.szs",
+      "Textures/UIAssets_G.szs",
+      "Textures/UIAssets_I.szs",
+      "Textures/UIAssets_J.szs",
+      "Textures/UIAssets_K.szs",
+      "Textures/UIAssets_R.szs",
+      "Textures/UIAssets_T.szs"
     ]
   },
   "components": [

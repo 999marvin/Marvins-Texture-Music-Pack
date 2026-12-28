@@ -1,14 +1,22 @@
 # Marvin’s Texture & Music Pack
 
-The [complete v0.2.4 ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) includes the command-line installer and all 507 assets under `Assets\Bundled`. The assets include 402 standard pack files, 32 optional custom course archives, and 73 additional variants and earlier custom assets.
+**Installer v0.2.5** supports Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
 
 ## Install
 
-Extract the named release ZIP and double-click `Start-Installer.cmd`. The launcher opens the blue Windows PowerShell console, scans the installation and bundled files, then displays the menu. Choose **1** for the standard pack, with course overrides disabled. Close the game and launcher before applying file changes.
+1. If you already have an extracted v0.2.1 through v0.2.4 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
+2. Download the [current installer source ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/archive/refs/heads/main.zip). Copy the **contents** of its inner folder over the extracted pack, replacing the older scripts and manifest. Check that `Start-Installer.cmd` sits next to the existing `Assets` folder.
+3. Close the game and launcher. Double-click `Start-Installer.cmd` and choose **1** for the standard pack with course overrides disabled.
 
-The small **installer update** ZIP on the release page works with an extracted v0.2.1 through v0.2.3 pack. Extract it over that folder and keep the existing `Assets\Bundled` directory.
+## Login error 22010
 
-Explicit actions still work from an existing terminal.
+Open WheelWizard to update Retro Rewind. Start Retro Rewind through WheelWizard once so WiiCompiled can rebuild if needed. Then close both apps and use **1** to repair the add-on. The installer only manages the add-on.
+
+Choose **5** to compare the installed version with the official Retro Rewind update feed and check whether WiiCompiled was built with the installed `Code.pul`. The local checks still run if the feed is unavailable.
+
+## Command-line installation
+
+Run these commands from the extracted pack folder to preview and apply the standard profile.
 
 ```powershell
 .\Start-Installer.cmd -Action Preview
@@ -32,7 +40,7 @@ The same profiles can be applied from an existing terminal.
 .\Start-Installer.cmd -Action Install -IncludeCourseOverrides
 ```
 
-The installer checks the verified [named and numbered track mappings](Assets/CourseRoutes.json) for Retro Rewind 6.13.5 and 6.14.0. It verifies the original numbered tracks before applying course overrides. Launch through your usual Retro Rewind shortcut. After launching, choose **5** in the menu or run `.\Start-Installer.cmd -Action Diagnose` to see the loaded XML, active patch count, and installed course routing.
+The installer checks the [named and numbered track mappings](Assets/CourseRoutes.json) and verifies all 32 original numbered tracks before applying course overrides. Launch through your usual Retro Rewind shortcut. After launching, choose **5** in the menu or run `.\Start-Installer.cmd -Action Diagnose` to see the loaded XML, active patch count, and installed course routing.
 
 Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply the test set after a compatible update. Run Install without the switch to return to the default routing, or use Uninstall to restore the previous XML and remove the add-on files.
 
@@ -49,7 +57,7 @@ Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply th
 
 **Restore** without a file lists tracked files. **Uninstall** restores the routing first, then removes or restores add-on files that still match the installer’s last write. If external changes left the add-on routing in an edited XML, the installer asks for a repair before it uninstalls.
 
-The installer supports **Retro Rewind 6.13.5 and 6.14.0**. WiiCompiled fallback assets check for **WiiCompiled setup 0.9.6 or 0.9.11**. For 6.14.0, the Retro Rewind UI component builds separate race archive copies with the saved MKDD item-box placement. It preserves the other 6.14.0 HUD resources and checks that each item-box layout matches the verified input. The older race HUD files remain in the release for 6.13.5. Other Retro Rewind versions need a verified routing profile before the installer writes files.
+The installer supports **Retro Rewind 6.13.5, 6.14.0 and 6.14.3**. WiiCompiled fallback assets require **setup 0.9.6, 0.9.11 or 0.9.15**. For 6.14.0 and 6.14.3, the Retro Rewind UI component builds separate race archive copies with the saved MKDD item-box placement after verifying the layout. Version 6.14.3 also keeps the updated language archives. The older race HUD files remain available for 6.13.5. Other Retro Rewind versions need a verified routing profile before the installer writes files.
 
 ## Contents
 

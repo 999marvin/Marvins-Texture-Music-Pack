@@ -39,6 +39,7 @@ function Get-PackSkipReason([string]$Action) {
     switch -Wildcard ($Action) {
         'Already present' { 'The destination already matches the bundled file (SHA-256 verified).' }
         'Keep * race HUD' { 'This older HUD override is held back for the detected Retro Rewind version.' }
+        'Keep * localized UI' { 'The installed Retro Rewind language archive takes priority over this older texture.' }
         'Compatibility check failed' { 'The detected installation does not support this component.' }
         'Installed build changed' { 'The installed build differs from the version recorded in the recovery receipt.' }
         'Changed outside installer' { 'The destination has changed outside the installer; the newer file was kept.' }

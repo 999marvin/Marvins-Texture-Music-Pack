@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- Added support for Retro Rewind 6.14.3 and WiiCompiled setup 0.9.15.
+- Preserved the updated language archives and race HUD while applying the verified MKDD item-box layout.
+- Added checks for an outdated Retro Rewind install and a mismatched WiiCompiled build to the diagnostics menu.
+- Restored [credits](credits.md) and their music and course inventories.
+
 ## 0.2.4
 
 - Restored the saved MKDD item-box placement on Retro Rewind 6.14.0 through separate Riivolution overlays generated from each installed race archive.
