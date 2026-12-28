@@ -49,7 +49,7 @@ function Get-OverlayDiscPaths($Xml, $Row, [string]$Asset) {
         if (!$known) { throw "No verified music route for $name" }
         return $known.Value
     }
-    if ($Row.Component -eq 'WiiUI') { return "/Scene/UI/$name" }
+    if ($Row.Component -in @('WiiUI','Dialogs')) { return "/Scene/UI/$name" }
     if ($Row.Component -eq 'HudLayout') { return "/$name" }
     if ($Row.Component -eq 'Courses') {
         $course = $script:courseRoutes.PSObject.Properties[$name].Value
@@ -91,7 +91,7 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
     $choice.SetAttribute('name', 'Enabled')
     [void]$option.AppendChild($choice)
     [void]$section.AppendChild($option)
-    foreach ($group in @('WiiUI','RetroUI','Textures','HudLayout','Courses','Music')) {
+    foreach ($group in @('WiiUI','RetroUI','Textures','HudLayout','Dialogs','Courses','Music')) {
         $selected = @($Assets | Where-Object Component -eq $group)
         if (!$selected.Count) { continue }
         $folderName = Get-AddonComponentFolder $Install $group
@@ -116,7 +116,7 @@ function New-RoutingPlan($Install, $State, [string]$Component, [string]$Relative
             }
             if ($group -eq 'RetroUI' -and !$targets.Count) { throw "No verified destination for $asset in $target" }
             foreach ($disc in $targets) {
-                Add-PatchFile $xml $patch $disc "/$($row.RelativePath)" -ExistingOnly:($group -eq 'Courses')
+                Add-PatchFile $xml $patch $disc "/$($row.RelativePath)" -ExistingOnly:($group -in @('Courses','Dialogs'))
             }
         }
         if ($group -eq 'Textures') {
@@ -184,6 +184,9 @@ function Get-AddonPlan {
     if ($AssetsOnly) { return $rows }
     if ($Install.Version -in $script:spec.raceHudVersions -and 'RetroUI' -in $Components) {
         $rows += @(Get-RaceHudPlan $Install $state $Bundle $TemporaryFiles)
+    }
+    if ('RetroUI' -in $Components) {
+        $rows += @(Get-DialogPlan $Install $state $rows $TemporaryFiles)
     }
     $routed = @($rows | Where-Object RouteAllowed)
     if (!$routed.Count) { throw 'None of the selected components passed compatibility checks.' }

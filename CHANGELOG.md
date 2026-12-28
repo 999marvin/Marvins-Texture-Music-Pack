@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+- Applied the existing GCN message box style to matching dialogs in Race, Title, Award and Present, including the online waiting screen.
+- Matched the multiplayer menu's dimmed backdrop to the Globe theme.
+- Added the generated dialog overlays to previews, recovery and XML diagnostics.
+
 ## 0.2.5
 
 - Added support for Retro Rewind 6.14.3 and WiiCompiled setup 0.9.15.

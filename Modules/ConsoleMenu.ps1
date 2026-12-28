@@ -125,7 +125,8 @@ function Start-PackMenu([string]$Location) {
                 if ($install.Version) {
                     $scanned = @(Read-AddonPlan $install $script:courseSelection $null $null -AssetsOnly)
                     $ready = @($scanned | Where-Object Status -eq 'Ready').Count
-                    Write-Host "Scan complete. $($scanned.Count) files verified, $ready changes available."
+                    Write-Host "Scan complete. $($scanned.Count) bundled files verified, $ready changes available."
+                    Write-Host 'Preview or Install also checks generated HUD and GCN dialog overlays.'
                 }
             } catch { Write-Warning $_.Exception.Message }
         }

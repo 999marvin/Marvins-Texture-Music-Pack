@@ -58,14 +58,25 @@ public static class MarvinRaceHudArchive
 
     private static int FindController(byte[] archive)
     {
+        int node;
+        if (!ReadFileNodes(archive).TryGetValue(ItemWindow, out node))
+            throw new InvalidDataException("The race archive has no Pulsar item-box settings.");
+        if (ReadInt(archive, node + 8) != ControllerSize)
+            throw new InvalidDataException("Unexpected item-box settings size.");
+        return ReadInt(archive, node + 4);
+    }
+
+    private static Dictionary<string, int> ReadFileNodes(byte[] archive)
+    {
+        var files = new Dictionary<string, int>(StringComparer.Ordinal);
         if (archive.Length < 32 || ReadInt(archive, 0) != 0x55AA382D)
-            throw new InvalidDataException("The race archive is missing its U8 header.");
+            throw new InvalidDataException("The archive is missing its U8 header.");
         int root = ReadInt(archive, 4);
         if (root < 32 || root > archive.Length - 12)
             throw new InvalidDataException("Invalid U8 root entry.");
         int count = ReadInt(archive, root + 8);
         int dataStart = ReadInt(archive, 12);
-        if (count < 1 || dataStart > archive.Length || dataStart < root || count > (dataStart - root) / 12)
+        if (count < 1 || dataStart > archive.Length || dataStart < root + 12 || count > (dataStart - root) / 12)
             throw new InvalidDataException("Invalid U8 entry table.");
         int names = root + count * 12;
         var folders = new Stack<KeyValuePair<string, int>>();
@@ -75,27 +86,122 @@ public static class MarvinRaceHudArchive
                 folders.Pop();
             int entry = root + index * 12;
             int name = names + (ReadInt(archive, entry) & 0xFFFFFF);
-            if (name >= dataStart)
+            if (name < names || name >= dataStart)
                 throw new InvalidDataException("Invalid U8 filename offset.");
             int end = Array.IndexOf(archive, (byte)0, name, dataStart - name);
             if (end < 0)
                 throw new InvalidDataException("Invalid U8 filename.");
             string part = Encoding.ASCII.GetString(archive, name, end - name);
             string path = folders.Count == 0 ? part : folders.Peek().Key + "/" + part;
+            // Some disc archives wrap the whole tree in an extra "." directory.
+            if (path.StartsWith("./", StringComparison.Ordinal))
+                path = path.Substring(2);
             if (archive[entry] == 1)
             {
                 folders.Push(new KeyValuePair<string, int>(path, ReadInt(archive, entry + 8)));
                 continue;
             }
-            if (path != ItemWindow)
-                continue;
             int offset = ReadInt(archive, entry + 4);
-            if (offset >= dataStart && offset <= archive.Length - ControllerSize &&
-                ReadInt(archive, entry + 8) == ControllerSize)
-                return offset;
-            throw new InvalidDataException("Unexpected item-box settings size.");
+            int size = ReadInt(archive, entry + 8);
+            if (archive[entry] != 0 || size < 0 || offset < dataStart || offset > archive.Length - size)
+                throw new InvalidDataException("Invalid U8 file range: " + path);
+            files.Add(path, entry);
         }
-        throw new InvalidDataException("The race archive has no Pulsar item-box settings.");
+        return files;
+    }
+
+    // Only the message_window versions of these files are interchangeable. The race
+    // HUD and controller prompts have their own textures with the very same names.
+    public sealed class DialogTheme
+    {
+        private static readonly string[] Paths = {
+            "message_window/blyt/black_down.brlyt",
+            "message_window/blyt/common_w017_message.brlyt",
+            "message_window/blyt/common_w022_message_half.brlyt",
+            "message_window/blyt/common_w079_message_quarter.brlyt",
+            "message_window/blyt/common_w127_yes_no_message_window.brlyt",
+            "message_window/timg/tt_fukidashi_window_kado_common.tpl",
+            "message_window/timg/tt_pattern_chek_alpha_nasi_32x32.tpl"
+        };
+        // SHA-256 of the concatenated uppercase file digests, in Paths order.
+        private const string Stock = "995AFE1BEB165D78FEF6FEEF87431E46800C799AA1A5E81D1390992FDBF6AB3F";
+        private const string StockBackdrop = "E45631E08BB33A1A68944C25FC38CEA1C72F5E692A75101B2621C9643518218B";
+        private const string Themed = "FFE93849402C11E8018F79575B2F0FA30EC163A0E96274ED7249C6B5BA66ABF7";
+        private readonly byte[] donor;
+        private readonly Dictionary<string, int> donorNodes;
+
+        private static string Signature(byte[] data, Dictionary<string, int> nodes)
+        {
+            using (var sha = SHA256.Create())
+            {
+                var hashes = new StringBuilder();
+                foreach (string path in Paths)
+                {
+                    int node;
+                    if (!nodes.TryGetValue(path, out node))
+                        return null;
+                    byte[] hash = sha.ComputeHash(data, ReadInt(data, node + 4), ReadInt(data, node + 8));
+                    hashes.Append(BitConverter.ToString(hash).Replace("-", ""));
+                }
+                return BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(hashes.ToString()))).Replace("-", "");
+            }
+        }
+
+        public DialogTheme(string globePath)
+        {
+            donor = Decode(File.ReadAllBytes(globePath));
+            donorNodes = ReadFileNodes(donor);
+            if (Signature(donor, donorNodes) != Themed)
+                throw new InvalidDataException("The bundled Globe dialog theme failed verification.");
+        }
+
+        private static void PutInt(byte[] data, int index, int value)
+        {
+            for (int i = 0; i < 4; i++)
+                data[index + i] = (byte)(value >> (24 - 8 * i));
+        }
+
+        public bool WriteOverlay(string source, string destination)
+        {
+            byte[] data = Decode(File.ReadAllBytes(source));
+            var nodes = ReadFileNodes(data);
+            string signature = Signature(data, nodes);
+            if (signature != Stock && signature != StockBackdrop)
+                return false;
+
+            // The GCN checkerboard occupies 1024 additional bytes. Keep all padding
+            // and alignment intact and shift the following file offsets together.
+            int texture = nodes[Paths[Paths.Length - 1]];
+            int split = ReadInt(data, texture + 4) + ReadInt(data, texture + 8);
+            int growth = signature == Stock ? 1024 : 0;
+            var output = new byte[data.Length + growth];
+            Buffer.BlockCopy(data, 0, output, 0, split);
+            Buffer.BlockCopy(data, split, output, split + growth, data.Length - split);
+            int end = ReadInt(data, 12);
+            foreach (int node in nodes.Values.OrderBy(n => ReadInt(data, n + 4)))
+            {
+                int start = ReadInt(data, node + 4);
+                if (start < end)
+                    throw new InvalidDataException("Overlapping UI files.");
+                end = start + ReadInt(data, node + 8);
+                if (start >= split)
+                    PutInt(output, node + 4, start + growth);
+            }
+            foreach (string path in Paths)
+            {
+                int node = nodes[path], from = donorNodes[path];
+                int length = ReadInt(donor, from + 8);
+                if (length != ReadInt(data, node + 8) + (node == texture ? growth : 0))
+                    throw new InvalidDataException("Unexpected dialog file size: " + path);
+                PutInt(output, node + 8, length);
+                Buffer.BlockCopy(donor, ReadInt(donor, from + 4), output, ReadInt(output, node + 4), length);
+            }
+            var encoded = Encode(output);
+            if (!Decode(encoded).SequenceEqual(output) || Signature(output, ReadFileNodes(output)) != Themed)
+                throw new InvalidDataException("GCN dialog overlay failed verification.");
+            File.WriteAllBytes(destination, encoded);
+            return true;
+        }
     }
 
     private static byte[] Decode(byte[] source)

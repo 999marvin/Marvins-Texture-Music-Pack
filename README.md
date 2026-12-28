@@ -1,12 +1,18 @@
 # Marvin’s Texture & Music Pack
 
-**Installer v0.2.5** supports Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
+**Installer v0.2.6** includes GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
 
 ## Install
 
-1. If you already have an extracted v0.2.1 through v0.2.4 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
+1. If you already have an extracted v0.2.1 through v0.2.5 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
 2. Download the [current installer source ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/archive/refs/heads/main.zip). Copy the **contents** of its inner folder over the extracted pack, replacing the older scripts and manifest. Check that `Start-Installer.cmd` sits next to the existing `Assets` folder.
 3. Close the game and launcher. Double-click `Start-Installer.cmd` and choose **1** for the standard pack with course overrides disabled.
+
+## GCN dialogs
+
+The standard profile uses the pack's Globe menu theme for the online waiting screen and other matching race, title, awards and present dialogs. It also matches the dimmed backdrop in the multiplayer menu. Choose **4** to preview or **5** to see which archives are routed after installation.
+
+The RetroUI component builds separate copies in `MarvinsTextureMusicPack\Dialogs`. It keeps each archive's own controls, animations and non-dialog artwork. It skips unrecognized dialog designs and unavailable sources. On 6.14.3, the race and present dialogs use the local WiiCompiled game files. Reapply the standard profile after updating the game.
 
 ## Login error 22010
 

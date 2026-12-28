@@ -135,6 +135,8 @@ function Get-TargetPath($Install, [string]$Component, [string]$Relative) {
             }
         } elseif ($Component -eq 'HudLayout') {
             if (!$script:raceHudSources.Contains($asset)) { throw "Unknown HUD asset: $Relative" }
+        } elseif ($Component -eq 'Dialogs') {
+            if ($asset -notin $script:dialogArchives) { throw "Unknown dialog archive: $Relative" }
         } elseif ($Component -eq 'Courses') {
             if (!$script:courseRoutes.PSObject.Properties[$asset] -or $asset -match '[/\\]') {
                 throw "Unknown course asset: $Relative"
@@ -168,6 +170,7 @@ function Test-Component($Install, [string]$Component, [string]$Relative) {
         'RetroUI' { $Install.RetroUI }
         'WiiUI' { $Install.WiiUI }
         'HudLayout' { $Install.Version -in $script:spec.raceHudVersions }
+        'Dialogs' { $Install.Version -in $script:spec.retroRewindVersions }
         'Routing' { $Install.Version -in $script:spec.retroRewindVersions }
         'LauncherRouting' { $Install.Version -in $script:spec.retroRewindVersions }
         default { $false }
@@ -411,7 +414,7 @@ function Invoke-PackPlan {
         if (!$Restore) {
             foreach ($row in $Plan | Where-Object { $_.PSObject.Properties['BasePath'] }) {
                 if ((Get-AssetHash $row.BasePath) -ne $row.BaseHash) {
-                    throw "The race archive changed since preview: $($row.BasePath)"
+                    throw "The source archive changed since preview: $($row.BasePath)"
                 }
             }
         }
@@ -481,4 +484,5 @@ function Invoke-PackPlan {
 
 . (Join-Path $PSScriptRoot 'Routing.ps1')
 . (Join-Path $PSScriptRoot 'RaceHud.ps1')
+. (Join-Path $PSScriptRoot 'Dialogs.ps1')
 Export-ModuleMember -Function Get-PackManifest,Find-PackInstall,Get-PackPlan,Get-PackRestorePlan,Invoke-PackPlan,Get-RecoveryFolder,Get-PackRoutingNotice,Get-AddonPlan,Test-AddonConfigured,Assert-PackIdle

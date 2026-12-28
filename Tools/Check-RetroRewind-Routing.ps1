@@ -144,6 +144,11 @@ foreach ($path in ($candidates | ForEach-Object { $_.Replace('/','\') } | Select
         } else { '  My Stuff option absent.' }
         $addon = $xml.SelectSingleNode("/wiidisc/options/section/option[@id='MarvinsTextureMusicPack']")
         if ($addon) { "  Marvin add-on default: $($addon.GetAttribute('default'))" }
+        $dialogs = $xml.SelectNodes("/wiidisc/patch[@id='MarvinsTextureMusicPack-Dialogs']/file")
+        if ($dialogs.Count) {
+            $names = $dialogs | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_.GetAttribute('disc')) }
+            "  GCN dialog routes: $($names -join ', ')"
+        }
         $courseRoutes = $xml.SelectNodes("/wiidisc/patch[@id='MarvinsTextureMusicPack-Courses']/file")
         if ($courseRoutes.Count) { "  Course add-on routes: $($courseRoutes.Count)" }
         '  SHA-256: ' + (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
