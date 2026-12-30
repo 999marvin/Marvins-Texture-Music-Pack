@@ -108,6 +108,8 @@ function Start-PackMenu([string]$Location) {
     Write-Host "Windows PowerShell $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"
     Write-Host ''
 
+    if (Request-PackUpdate) { return }
+    $autoFile = Join-Path (Split-Path -Parent $PSScriptRoot) '.auto-update'
     $install = $null
     $scanned = $null
     $rescan = $true
@@ -150,12 +152,28 @@ function Start-PackMenu([string]$Location) {
         Write-Host '  6  Restore an individual file'
         Write-Host '  7  Uninstall the pack'
         Write-Host '  8  View recent logs'
+        $autoMode = if (Test-Path -LiteralPath $autoFile -PathType Leaf) { 'ON' } else { 'OFF' }
+        Write-Host '  U  Check GitHub for updates'
+        Write-Host "  A  Automatic installs on launch         $autoMode"
         Write-Host '  C  Change installation folder'
         Write-Host '  R  Rescan'
         Write-Host '  0  Exit'
         $answer = Read-Host 'Choose an option'
         if ($null -eq $answer -or $answer -eq '0') { return }
         if ($answer -eq '8') { Show-RecentPackLogs; continue }
+        if ($answer -eq 'u') {
+            if (Request-PackUpdate -Manual) { return }
+            continue
+        }
+        if ($answer -eq 'a') {
+            try {
+                if ($autoMode -eq 'ON') { [IO.File]::Delete($autoFile) }
+                elseif ((Read-Host 'Automatically install verified releases in this folder on launch? [y/N]') -eq 'y') {
+                    [IO.File]::WriteAllText($autoFile, 'Enabled')
+                }
+            } catch { Write-Warning $_.Exception.Message }
+            continue
+        }
         if ($answer -eq 'r') { $rescan = $true; continue }
         if ($answer -eq 'c') {
             $path = Read-Host 'Enter the CT-MKWII or RetroRewind6 folder'

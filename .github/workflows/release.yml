@@ -1,0 +1,54 @@
+name: Publish pack update
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Manifest.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pack
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check installer and content update on Windows PowerShell
+        shell: powershell
+        run: |
+          ./Tests/Test-Profiles.ps1
+          ./Tests/Test-Update.ps1
+          ./Tools/Build-Update.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-updater
+          path: dist/*.zip
+          if-no-files-found: error
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pack-updater
+      - name: Publish one stable update for the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(Marvins-Installer-Update-v*.zip)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" ]]
+          [[ ${files[0]} =~ ^Marvins-Installer-Update-(v[0-9]+\.[0-9]+\.[0-9]+)\.zip$ ]]
+          tag=${BASH_REMATCH[1]}
+          gh release create "$tag" "${files[0]}" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "Marvin's pack $tag" \
+            --notes "Installer update for an existing extracted pack. Merge this ZIP into the pack folder, keep Assets/Bundled and open Start-Installer.cmd. See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md)."

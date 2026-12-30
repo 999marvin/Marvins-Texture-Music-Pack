@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9
+
+- Check stable GitHub releases on launch. Use U for manual checks and A to opt into automatic installation.
+- Verify update ZIPs, preserve the base bundle and back up changed files. Reapply your profile after updating.
+- Build installer releases and cumulative texture additions from GitHub without the full pack.
+
 ## 0.2.8
 
 - Build the MKDD race HUD on Retro Rewind 6.14.3 using the existing pack. Keep localized messages, results and menu controls from each installed archive. Skip unknown HUD variants.

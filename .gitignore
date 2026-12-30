@@ -1,4 +1,8 @@
 /Assets/Bundled/
 /dist/
+/.auto-update
+/.update-*/
+/Update-backups/
+/.pack-update.lock
 *.user
 *.log

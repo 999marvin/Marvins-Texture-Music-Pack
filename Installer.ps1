@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu','Preview','Install','Repair','Restore','Uninstall','Diagnose')]
+    [ValidateSet('Menu','Preview','Install','Repair','Restore','Uninstall','Diagnose','CheckUpdate','Update')]
     [string]$Action = 'Menu',
     [string]$Installation = (Join-Path $env:APPDATA 'CT-MKWII'),
     [string]$Components,
@@ -13,7 +13,15 @@ Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'Modules\Pack.psm1') -Force
 . (Join-Path $PSScriptRoot 'Modules\OperationLog.ps1')
 
+. (Join-Path $PSScriptRoot 'Modules\Update.ps1')
 $script:manifest = Get-PackManifest
+if ($Action -in 'CheckUpdate','Update') {
+    $available = Get-PackUpdate $script:manifest.version
+    if (!$available) { Write-Host "No newer stable release for v$($script:manifest.version)."; return }
+    if ($Action -eq 'CheckUpdate') { $available | Select-Object Version, Size, Url; return }
+    Install-PackUpdate $available $PSScriptRoot $script:manifest.version
+    return
+}
 $script:bundle = Join-Path $PSScriptRoot 'Assets\Bundled'
 $script:defaultSelection = @($script:manifest.components | Where-Object default | ForEach-Object id)
 $script:courseSelection = $script:defaultSelection + 'Courses'

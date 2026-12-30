@@ -1,12 +1,34 @@
 # Marvin’s Texture & Music Pack
 
-**Installer v0.2.8** includes the MKDD race HUD and GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
+**Installer v0.2.9** includes the MKDD race HUD and GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
 
 ## Install
 
-1. If you already have an extracted v0.2.1 through v0.2.7 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
-2. Download the [current installer source ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/archive/refs/heads/main.zip). Copy the **contents** of its inner folder over the extracted pack, replacing the older scripts and manifest. Check that `Start-Installer.cmd` sits next to the existing `Assets` folder.
-3. Close the game and launcher. Double-click `Start-Installer.cmd` and choose **1** for the standard pack with course overrides disabled.
+1. Already have the extracted pack? Keep its `Assets\Bundled` folder. For a first installation, start with the [full v0.2.4 bundle](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4).
+2. Download the **installer update** from [the latest stable release](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/latest). Extract its contents over the pack, merge folders and replace older scripts. `Start-Installer.cmd` and `Assets` should be side by side.
+3. Close the game and launcher. Run `Start-Installer.cmd` and choose **1** to install or repair the standard profile. Course overrides are off by default.
+
+## Automatic updates
+
+Starting with **0.2.9**, opening the menu checks GitHub for a newer stable release. **U** checks again. Choose **Y** to update or press Enter to keep using your copy. **A** turns automatic installation on or off for this pack folder. It starts off. If GitHub is unreachable, the local installer still works.
+
+The updater checks the release ZIP size and SHA-256 against GitHub's metadata. It validates the paths, manifest version and changed texture hashes before replacing files. It backs up replaced files under `Update-backups` and rolls back a failed replacement. Move conflicting personal textures aside if prompted. Checksums protect against a corrupted download. Trust in the publisher still depends on the security of this GitHub account.
+
+After an update, reopen the installer and reapply the same profile to copy changes into your game. Use **1** for standard or repeat your individual selections. This step keeps offline courses and personal choices under your control. The updater does not update Retro Rewind itself. For the command line, `-Action CheckUpdate` only checks and `-Action Update` installs the newer pack files.
+
+## Publish an update
+
+**Without AI:** Put a finished, shareable SZS file in [Updates/Textures](Updates/Textures/README.md). GitHub's **Add file > Upload files** works for small files. Use the exact game filename. Keep previous additions there for players skipping releases. This is a cumulative update over the original bundle. Leave `Assets/Bundled` out of Git.
+
+**With AI:** Give the assistant the file, the exact game slot, the supported Retro Rewind version and your intended result. For example:
+
+> Check this SZS against my 6.14.3 texture slot, stage it in Updates/Textures, update the credits, build a test ZIP and verify the preview. Wait for me to test the game before publishing.
+
+For a new course, UI layout or component, ask for a compatibility check and the routing changes it needs. Keep mod credits and only publish assets you have rights to share.
+
+1. Commit the additions and credits first. In a checkout, run `.\Tools\Build-Update.ps1` to create an installer ZIP in `dist`. Extract over a separate copy of the original full pack, then run `.\Start-Installer.cmd -Action Preview`. Check the texture component and test your work in-game. You can also use **Actions > Publish pack update > Run workflow** on a test branch to build a test artifact without publishing.
+2. When ready, update the changelog and change `version` in [Manifest.json](Manifest.json) to a new, higher number such as `0.2.10`. Commit that change to `main` **last**. Each new version publishes once. For a fix, use a higher version.
+3. Check [Actions](https://github.com/999marvin/Marvins-Texture-Music-Pack/actions/workflows/release.yml) for passing tests and the release link. Users can skip versions. The release includes the installer and the files in `Updates/Textures`. The original bundle stays separate.
 
 ## GCN dialogs
 
