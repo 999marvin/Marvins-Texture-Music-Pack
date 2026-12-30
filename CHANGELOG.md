@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.8
+
+- Build the MKDD race HUD on Retro Rewind 6.14.3 using the existing pack. Keep localized messages, results and menu controls from each installed archive. Skip unknown HUD variants.
+- Keep the 6.14.0 item-box fix and the 0.2.7 controller dialog fixes.
+
+## 0.2.7
+
+- Repair the controller disconnect panel in eight verified MKDD menus. Match the W056 layout and its own two textures together.
+- Restore the multiplayer backdrop and stop overriding Award and Present. Keep older overlays restorable.
+
 ## 0.2.6
 
 - Applied the existing GCN message box style to matching dialogs in Race, Title, Award and Present, including the online waiting screen.

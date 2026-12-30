@@ -1,18 +1,18 @@
 # Marvin’s Texture & Music Pack
 
-**Installer v0.2.6** includes GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
+**Installer v0.2.8** includes the MKDD race HUD and GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
 
 ## Install
 
-1. If you already have an extracted v0.2.1 through v0.2.5 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
+1. If you already have an extracted v0.2.1 through v0.2.7 pack, keep its `Assets\Bundled` folder. For a fresh install, extract the [complete v0.2.4 pack](https://github.com/999marvin/Marvins-Texture-Music-Pack/releases/tag/v0.2.4) first. It contains all 507 assets.
 2. Download the [current installer source ZIP](https://github.com/999marvin/Marvins-Texture-Music-Pack/archive/refs/heads/main.zip). Copy the **contents** of its inner folder over the extracted pack, replacing the older scripts and manifest. Check that `Start-Installer.cmd` sits next to the existing `Assets` folder.
 3. Close the game and launcher. Double-click `Start-Installer.cmd` and choose **1** for the standard pack with course overrides disabled.
 
 ## GCN dialogs
 
-The standard profile uses the pack's Globe menu theme for the online waiting screen and other matching race, title, awards and present dialogs. It also matches the dimmed backdrop in the multiplayer menu. Choose **4** to preview or **5** to see which archives are routed after installation.
+The standard profile pairs the controller disconnect window with its own matching border and background in Channel, Event, Globe, MenuMulti, MenuOther, MenuSingle, Race and Title. Race and Title also use the pack's matching message windows. Multiplayer retains its original backdrop. Award and Present use their underlying archives. Choose **4** to preview or **5** to check routing.
 
-The RetroUI component builds separate copies in `MarvinsTextureMusicPack\Dialogs`. It keeps each archive's own controls, animations and non-dialog artwork. It skips unrecognized dialog designs and unavailable sources. On 6.14.3, the race and present dialogs use the local WiiCompiled game files. Reapply the standard profile after updating the game.
+RetroUI builds separate copies in `MarvinsTextureMusicPack\Dialogs`. The installer verifies each window's layout and textures together and skips unfamiliar combinations. It preserves controller artwork, animations and unrelated screens. On 6.14.3 the race overlay uses the local WiiCompiled game archive. Reapply the standard profile after updating the game.
 
 ## Login error 22010
 
@@ -63,7 +63,7 @@ Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply th
 
 **Restore** without a file lists tracked files. **Uninstall** restores the routing first, then removes or restores add-on files that still match the installer’s last write. If external changes left the add-on routing in an edited XML, the installer asks for a repair before it uninstalls.
 
-The installer supports **Retro Rewind 6.13.5, 6.14.0 and 6.14.3**. WiiCompiled fallback assets require **setup 0.9.6, 0.9.11 or 0.9.15**. For 6.14.0 and 6.14.3, the Retro Rewind UI component builds separate race archive copies with the saved MKDD item-box placement after verifying the layout. Version 6.14.3 also keeps the updated language archives. The older race HUD files remain available for 6.13.5. Other Retro Rewind versions need a verified routing profile before the installer writes files.
+The installer supports **Retro Rewind 6.13.5, 6.14.0 and 6.14.3**. WiiCompiled fallback assets require **setup 0.9.6, 0.9.11 or 0.9.15**. On 6.14.3 the installer uses the verified game_image folder in the bundled RetroUI race archive for the timer, speedometer, lap count, position, item box and input display. It copies messages and every other non-HUD file from the corresponding installed archive. On 6.14.0 only the item-box placement changes. Version 6.14.3 also keeps the updated language archives. The older race HUD files remain available for 6.13.5. Other Retro Rewind versions need a verified routing profile before the installer writes files.
 
 ## Contents
 

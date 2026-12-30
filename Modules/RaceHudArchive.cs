@@ -110,11 +110,99 @@ public static class MarvinRaceHudArchive
         return files;
     }
 
-    // Only the message_window versions of these files are interchangeable. The race
-    // HUD and controller prompts have their own textures with the very same names.
+    // 6.14.3 stores the same HUD in every language, with different race text.
+    // The verified pack supplies the larger U8 tree, including the extra glyphs.
+    public sealed class ClassicHud
+    {
+        private const string StockHud = "A00FF62015FA50D8898DC0BC467129B0E601E7411764CA78BE8F66CEFEE58B45";
+        private readonly byte[] theme;
+        private readonly Dictionary<string, int> entries;
+
+        public ClassicHud(string path)
+        {
+            byte[] file = File.ReadAllBytes(path);
+            using (var sha = SHA256.Create())
+            {
+                if (BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "") !=
+                    "6E6853964F1F482A09BF15F2C332D3A4C23F54A7757D6A0E41255A545DD12080")
+                    throw new InvalidDataException("Expected the original bundled MKDD HUD. Extract the full pack again.");
+            }
+            theme = Decode(file);
+            entries = ReadFileNodes(theme);
+        }
+
+        private static bool IsHud(string path)
+        {
+            return path.StartsWith("game_image/", StringComparison.Ordinal);
+        }
+
+        private static string HudDigest(byte[] data, Dictionary<string, int> nodes)
+        {
+            using (var sha = SHA256.Create())
+            using (var signature = new MemoryStream())
+            {
+                foreach (string path in nodes.Keys.Where(IsHud).OrderBy(k => k, StringComparer.Ordinal))
+                {
+                    int node = nodes[path];
+                    byte[] name = Encoding.ASCII.GetBytes(path);
+                    signature.Write(name, 0, name.Length);
+                    signature.WriteByte(0);
+                    byte[] digest = sha.ComputeHash(data, ReadInt(data, node + 4), ReadInt(data, node + 8));
+                    signature.Write(digest, 0, digest.Length);
+                }
+                return BitConverter.ToString(sha.ComputeHash(signature.ToArray())).Replace("-", "");
+            }
+        }
+
+        public bool WriteOverlay(string source, string destination)
+        {
+            byte[] current = Decode(File.ReadAllBytes(source));
+            var nodes = ReadFileNodes(current);
+            if (HudDigest(current, nodes) != StockHud || nodes.Keys.Except(entries.Keys).Any() ||
+                entries.Keys.Any(path => !IsHud(path) && !nodes.ContainsKey(path)))
+                return false;
+
+            // Keep every installed non-HUD file, including both localized BMGs.
+            // Recompute offsets since the translated messages vary in size.
+            int header = ReadInt(theme, 12);
+            byte[] output;
+            using (var stream = new MemoryStream())
+            {
+                stream.Write(theme, 0, header);
+                foreach (var pair in entries.OrderBy(item => ReadInt(theme, item.Value + 4)))
+                {
+                    bool useTheme = IsHud(pair.Key);
+                    byte[] data = useTheme ? theme : current;
+                    int node = useTheme ? pair.Value : nodes[pair.Key];
+                    int length = ReadInt(data, node + 8);
+                    stream.Position = (stream.Position + 31) & ~31L;
+                    int start = checked((int)stream.Position);
+                    stream.Write(data, ReadInt(data, node + 4), length);
+                    stream.Position = pair.Value + 4;
+                    WriteInt(stream, start);
+                    WriteInt(stream, length);
+                    stream.Position = start + length;
+                }
+                stream.SetLength((stream.Length + 31) & ~31L);
+                output = stream.ToArray();
+            }
+            byte[] encoded = Encode(output);
+            if (!Decode(encoded).SequenceEqual(output))
+                throw new InvalidDataException("MKDD HUD archive verification failed.");
+            File.WriteAllBytes(destination, encoded);
+            return true;
+        }
+
+        private static void WriteInt(Stream stream, int number)
+        {
+            for (int shift = 24; shift >= 0; shift -= 8)
+                stream.WriteByte((byte)(number >> shift));
+        }
+    }
+
     public sealed class DialogTheme
     {
-        private static readonly string[] Paths = {
+        private static readonly string[] Messages = {
             "message_window/blyt/black_down.brlyt",
             "message_window/blyt/common_w017_message.brlyt",
             "message_window/blyt/common_w022_message_half.brlyt",
@@ -123,19 +211,27 @@ public static class MarvinRaceHudArchive
             "message_window/timg/tt_fukidashi_window_kado_common.tpl",
             "message_window/timg/tt_pattern_chek_alpha_nasi_32x32.tpl"
         };
-        // SHA-256 of the concatenated uppercase file digests, in Paths order.
+        // SHA-256 of the concatenated uppercase file digests, in each group's listed order.
         private const string Stock = "995AFE1BEB165D78FEF6FEEF87431E46800C799AA1A5E81D1390992FDBF6AB3F";
         private const string StockBackdrop = "E45631E08BB33A1A68944C25FC38CEA1C72F5E692A75101B2621C9643518218B";
         private const string Themed = "FFE93849402C11E8018F79575B2F0FA30EC163A0E96274ED7249C6B5BA66ABF7";
+        private static readonly string[] Connect = {
+            "pad_recognize/blyt/common_w056_message_connect_window.brlyt",
+            "pad_recognize/timg/tt_fukidashi_window_kado_common.tpl",
+            "pad_recognize/timg/tt_pattern_chek_alpha_nasi_32x32.tpl"
+        };
+        private const string WiiConnect = "B727C45F7CCCEBB94763E1977A2BB7DC09AB1532CEF80D6276E26C7979BB38EB";
+        private const string MixedConnect = "9BFE69FE2B1EB3E727587EF50A9D93798E727E436C438D7F0C68907757B4C897";
+        private const string ThemedConnect = "7D069A6217887AB38009F773F85C4D05DF563CFA743E23C60DB626E109E79E73";
         private readonly byte[] donor;
         private readonly Dictionary<string, int> donorNodes;
 
-        private static string Signature(byte[] data, Dictionary<string, int> nodes)
+        private static string Signature(byte[] data, Dictionary<string, int> nodes, string[] paths)
         {
             using (var sha = SHA256.Create())
             {
                 var hashes = new StringBuilder();
-                foreach (string path in Paths)
+                foreach (string path in paths)
                 {
                     int node;
                     if (!nodes.TryGetValue(path, out node))
@@ -151,7 +247,8 @@ public static class MarvinRaceHudArchive
         {
             donor = Decode(File.ReadAllBytes(globePath));
             donorNodes = ReadFileNodes(donor);
-            if (Signature(donor, donorNodes) != Themed)
+            if (Signature(donor, donorNodes, Messages) != Themed ||
+                Signature(donor, donorNodes, Connect) != MixedConnect)
                 throw new InvalidDataException("The bundled Globe dialog theme failed verification.");
         }
 
@@ -165,39 +262,84 @@ public static class MarvinRaceHudArchive
         {
             byte[] data = Decode(File.ReadAllBytes(source));
             var nodes = ReadFileNodes(data);
-            string signature = Signature(data, nodes);
-            if (signature != Stock && signature != StockBackdrop)
-                return false;
+            string messages = Signature(data, nodes, Messages);
+            string connect = Signature(data, nodes, Connect);
 
-            // The GCN checkerboard occupies 1024 additional bytes. Keep all padding
-            // and alignment intact and shift the following file offsets together.
-            int texture = nodes[Paths[Paths.Length - 1]];
-            int split = ReadInt(data, texture + 4) + ReadInt(data, texture + 8);
-            int growth = signature == Stock ? 1024 : 0;
-            var output = new byte[data.Length + growth];
-            Buffer.BlockCopy(data, 0, output, 0, split);
-            Buffer.BlockCopy(data, split, output, split + growth, data.Length - split);
-            int end = ReadInt(data, 12);
-            foreach (int node in nodes.Values.OrderBy(n => ReadInt(data, n + 4)))
+            // Match the corresponding MKDD archive. Multiplayer keeps its own
+            // backdrop. Other Darky variants and unknown combinations pass through.
+            string target = Themed;
+            var replacements = new Dictionary<string, int>();
+            switch (Path.GetFileName(source).ToLowerInvariant())
             {
-                int start = ReadInt(data, node + 4);
-                if (start < end)
-                    throw new InvalidDataException("Overlapping UI files.");
-                end = start + ReadInt(data, node + 8);
-                if (start >= split)
-                    PutInt(output, node + 4, start + growth);
+                case "race.szs":
+                case "title.szs":
+                    if (messages != Stock || connect != WiiConnect)
+                        return false;
+                    foreach (string path in Messages)
+                        replacements.Add(path, donorNodes[path]);
+                    break;
+                case "menumulti.szs":
+                    if (messages != StockBackdrop || connect != MixedConnect)
+                        return false;
+                    target = StockBackdrop;
+                    break;
+                case "channel.szs":
+                case "event.szs":
+                case "globe.szs":
+                case "menuother.szs":
+                case "menusingle.szs":
+                    if (messages != Themed || connect != MixedConnect)
+                        return false;
+                    break;
+                default:
+                    return false;
             }
-            foreach (string path in Paths)
+
+            // Globe has the MKDD W056 layout. Its two verified matching textures
+            // live in message_window. W055 (controller picture) has its own art.
+            replacements.Add(Connect[0], donorNodes[Connect[0]]);
+            foreach (string path in Connect.Skip(1))
+                replacements.Add(path, donorNodes["message_window" + path.Substring("pad_recognize".Length)]);
+
+            // Each Wii checker grows by 1024 bytes. Copy gaps and trailing data
+            // verbatim, adjusting offsets for both independent texture groups.
+            int end = ReadInt(data, 12);
+            byte[] output;
+            using (var stream = new MemoryStream())
             {
-                int node = nodes[path], from = donorNodes[path];
-                int length = ReadInt(donor, from + 8);
-                if (length != ReadInt(data, node + 8) + (node == texture ? growth : 0))
-                    throw new InvalidDataException("Unexpected dialog file size: " + path);
-                PutInt(output, node + 8, length);
-                Buffer.BlockCopy(donor, ReadInt(donor, from + 4), output, ReadInt(output, node + 4), length);
+                stream.Write(data, 0, end);
+                foreach (var file in nodes.OrderBy(pair => ReadInt(data, pair.Value + 4)))
+                {
+                    int node = file.Value;
+                    int start = ReadInt(data, node + 4);
+                    int size = ReadInt(data, node + 8);
+                    if (start < end)
+                        throw new InvalidDataException("Overlapping UI files.");
+                    stream.Write(data, end, start - end);
+                    PutInt(data, node + 4, checked((int)stream.Position));
+                    int from;
+                    if (replacements.TryGetValue(file.Key, out from))
+                    {
+                        int length = ReadInt(donor, from + 8);
+                        int growth = file.Key == Messages.Last() || file.Key == Connect.Last() ? 1024 : 0;
+                        if (length != size + growth)
+                            throw new InvalidDataException("Unexpected dialog file size: " + file.Key);
+                        PutInt(data, node + 8, length);
+                        stream.Write(donor, ReadInt(donor, from + 4), length);
+                    }
+                    else
+                        stream.Write(data, start, size);
+                    end = start + size;
+                }
+                stream.Write(data, end, data.Length - end);
+                stream.Position = 0;
+                stream.Write(data, 0, ReadInt(data, 12));
+                output = stream.ToArray();
             }
             var encoded = Encode(output);
-            if (!Decode(encoded).SequenceEqual(output) || Signature(output, ReadFileNodes(output)) != Themed)
+            var result = ReadFileNodes(output);
+            if (!Decode(encoded).SequenceEqual(output) || Signature(output, result, Messages) != target ||
+                Signature(output, result, Connect) != ThemedConnect)
                 throw new InvalidDataException("GCN dialog overlay failed verification.");
             File.WriteAllBytes(destination, encoded);
             return true;

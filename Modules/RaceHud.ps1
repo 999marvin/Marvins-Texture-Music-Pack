@@ -19,7 +19,11 @@ function Get-RaceHudPlan($Install, $State, [string]$Bundle, $TemporaryFiles) {
     if (!('MarvinRaceHudArchive' -as [type])) {
         Add-Type -Path (Join-Path $PSScriptRoot 'RaceHudArchive.cs')
     }
-    $controller = [MarvinRaceHudArchive]::ReadSavedController($donor)
+    if ($Install.Version -eq '6.14.3') {
+        $classic = [MarvinRaceHudArchive+ClassicHud]::new($donor)
+    } else {
+        $controller = [MarvinRaceHudArchive]::ReadSavedController($donor)
+    }
     foreach ($name in $script:raceHudSources.Keys) {
         $relative = "$script:addonId/HudLayout/$name"
         $base = Get-CheckedPath $Install.RetroRoot $script:raceHudSources[$name]
@@ -29,7 +33,11 @@ function Get-RaceHudPlan($Install, $State, [string]$Bundle, $TemporaryFiles) {
             $temp = [IO.Path]::GetTempFileName()
             $TemporaryFiles.Add($temp)
             try {
-                if (![MarvinRaceHudArchive]::WriteFixedArchive($base, $temp, $controller)) {
+                if ($Install.Version -eq '6.14.3') {
+                    if (!$classic.WriteOverlay($base, $temp)) {
+                        $skip = 'Unrecognized race HUD. Preserving the installed archive.'
+                    }
+                } elseif (![MarvinRaceHudArchive]::WriteFixedArchive($base, $temp, $controller)) {
                     $skip = 'The installed archive has an unrecognized item-box layout.'
                 }
             } catch {

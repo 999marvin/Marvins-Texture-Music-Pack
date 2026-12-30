@@ -1,4 +1,7 @@
-$script:dialogArchives = @('Race.szs','Award.szs','Title.szs','Present.szs','MenuMulti.szs')
+$script:dialogMenus = @('Channel.szs','Event.szs','Globe.szs','MenuMulti.szs','MenuOther.szs','MenuSingle.szs','Race.szs','Title.szs')
+# Keep 0.2.6 entries valid for recovery only.
+$script:dialogArchives = $script:dialogMenus + @('Award.szs','Present.szs')
+
 
 function Get-DialogPlan($Install, $State, [object[]]$Rows, $TemporaryFiles) {
     # Mirror the loader's priority. Filename overrides in Textures are applied
@@ -9,7 +12,7 @@ function Get-DialogPlan($Install, $State, [object[]]$Rows, $TemporaryFiles) {
         foreach ($row in $Rows | Where-Object { $_.Component -eq $group -and $_.RouteAllowed }) {
             $name = [IO.Path]::GetFileName($row.RelativePath)
             if ($group -eq 'RetroUI' -and $row.RelativePath -notlike '*/RetroUI/UI/*') { continue }
-            if ($name -in $script:dialogArchives) { $sources[$name] = $row }
+            if ($name -in $script:dialogMenus) { $sources[$name] = $row }
             if ($group -eq 'RetroUI' -and $name -eq 'Globe.szs') { $globe = $row }
         }
     }
@@ -21,7 +24,7 @@ function Get-DialogPlan($Install, $State, [object[]]$Rows, $TemporaryFiles) {
     }
     $theme = [MarvinRaceHudArchive+DialogTheme]::new($globe.Source)
     $xml = Read-RoutingXml $Install.PackXml
-    foreach ($name in $script:dialogArchives) {
+    foreach ($name in $script:dialogMenus) {
         $relative = "$script:addonId/Dialogs/$name"
         $base = $null
         $selected = $sources[$name]
