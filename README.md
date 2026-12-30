@@ -1,6 +1,6 @@
-# Marvin’s Texture & Music Pack
+# Marvinâ€™s Texture & Music Pack
 
-**Installer v0.2.9** includes the MKDD race HUD and GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
+**Installer v0.2.10** includes the MKDD race HUD and GCN dialogs for Retro Rewind 6.14.3 and WiiCompiled 0.9.15. [Music, course and object credits](credits.md) include source links and notes on uncertain matches.
 
 ## Install
 
@@ -10,7 +10,7 @@
 
 ## Automatic updates
 
-Starting with **0.2.9**, opening the menu checks GitHub for a newer stable release. **U** checks again. Choose **Y** to update or press Enter to keep using your copy. **A** turns automatic installation on or off for this pack folder. It starts off. If GitHub is unreachable, the local installer still works.
+Starting with **0.2.10**, opening the menu checks GitHub for a newer stable release. **U** checks again. Choose **Y** to update or press Enter to keep using your copy. **A** turns automatic installation on or off for this pack folder. It starts off. If GitHub is unreachable, the local installer still works.
 
 The updater checks the release ZIP size and SHA-256 against GitHub's metadata. It validates the paths, manifest version and changed texture hashes before replacing files. It backs up replaced files under `Update-backups` and rolls back a failed replacement. Move conflicting personal textures aside if prompted. Checksums protect against a corrupted download. Trust in the publisher still depends on the security of this GitHub account.
 
@@ -27,7 +27,7 @@ After an update, reopen the installer and reapply the same profile to copy chang
 For a new course, UI layout or component, ask for a compatibility check and the routing changes it needs. Keep mod credits and only publish assets you have rights to share.
 
 1. Commit the additions and credits first. In a checkout, run `.\Tools\Build-Update.ps1` to create an installer ZIP in `dist`. Extract over a separate copy of the original full pack, then run `.\Start-Installer.cmd -Action Preview`. Check the texture component and test your work in-game. You can also use **Actions > Publish pack update > Run workflow** on a test branch to build a test artifact without publishing.
-2. When ready, update the changelog and change `version` in [Manifest.json](Manifest.json) to a new, higher number such as `0.2.10`. Commit that change to `main` **last**. Each new version publishes once. For a fix, use a higher version.
+2. When ready, update the changelog and change `version` in [Manifest.json](Manifest.json) to a new, higher number such as `0.2.11`. Commit that change to `main` **last**. Each new version publishes once. For a fix, use a higher version.
 3. Check [Actions](https://github.com/999marvin/Marvins-Texture-Music-Pack/actions/workflows/release.yml) for passing tests and the release link. Users can skip versions. The release includes the installer and the files in `Updates/Textures`. The original bundle stays separate.
 
 ## GCN dialogs
@@ -53,9 +53,9 @@ Run these commands from the extracted pack folder to preview and apply the stand
 
 The installer detects the typical Windows Retro Rewind and WiiCompiled setup. Pass `-Installation 'D:\Games\CT-MKWII'` for a custom installation. Pass `-Components Music,Textures` to install a subset. Without that option, the installer selects all compatible components.
 
-The add-on assets go into a dedicated `MarvinsTextureMusicPack` folder next to `RetroRewind6`. The installer adds a separate enabled Riivolution option to the existing pack XML and, if present, the launcher’s XML. Your original game archives, existing MyStuff folder, and saves stay in place. The older WiiCompiled UI assets are routed as fallbacks in the **Retro Rewind** launch profile.
+The add-on assets go into a dedicated `MarvinsTextureMusicPack` folder next to `RetroRewind6`. The installer adds a separate enabled Riivolution option to the existing pack XML and, if present, the launcherâ€™s XML. Your original game archives, existing MyStuff folder, and saves stay in place. The older WiiCompiled UI assets are routed as fallbacks in the **Retro Rewind** launch profile.
 
-Previews, diagnostics, and installation results have their own console screens. Use **F** to browse the files, **S** to review skips and their reasons, and **L** for the operation log. The main menu’s **8** opens recent logs. Logs include the relative paths, results, verified backup locations, and any errors. Find them under `%LOCALAPPDATA%\Marvins-Texture-Music-Pack\Logs`.
+Previews, diagnostics, and installation results have their own console screens. Use **F** to browse the files, **S** to review skips and their reasons, and **L** for the operation log. The main menuâ€™s **8** opens recent logs. Logs include the relative paths, results, verified backup locations, and any errors. Find them under `%LOCALAPPDATA%\Marvins-Texture-Music-Pack\Logs`.
 
 ## Test the recovered courses offline
 
@@ -83,7 +83,7 @@ Run `.\Start-Installer.cmd -Action Repair -IncludeCourseOverrides` to reapply th
 
 **Repair** compares the bundled files and reapplies the add-on routes to the current compatible XML. Retro Rewind updates can regenerate the XML. The installer checks the routing against the last receipt at startup and alerts you when it changes. The installer verifies hashes and keeps the pre-write copies and recovery receipts under `%LOCALAPPDATA%\Marvins-Texture-Music-Pack\Recovery`. Keep the release ZIP outside the update folders.
 
-**Restore** without a file lists tracked files. **Uninstall** restores the routing first, then removes or restores add-on files that still match the installer’s last write. If external changes left the add-on routing in an edited XML, the installer asks for a repair before it uninstalls.
+**Restore** without a file lists tracked files. **Uninstall** restores the routing first, then removes or restores add-on files that still match the installerâ€™s last write. If external changes left the add-on routing in an edited XML, the installer asks for a repair before it uninstalls.
 
 The installer supports **Retro Rewind 6.13.5, 6.14.0 and 6.14.3**. WiiCompiled fallback assets require **setup 0.9.6, 0.9.11 or 0.9.15**. On 6.14.3 the installer uses the verified game_image folder in the bundled RetroUI race archive for the timer, speedometer, lap count, position, item box and input display. It copies messages and every other non-HUD file from the corresponding installed archive. On 6.14.0 only the item-box placement changes. Version 6.14.3 also keeps the updated language archives. The older race HUD files remain available for 6.13.5. Other Retro Rewind versions need a verified routing profile before the installer writes files.
 

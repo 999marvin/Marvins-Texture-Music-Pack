@@ -72,5 +72,14 @@ try {
     if ((Get-FileHash "$local/Installer.ps1").Hash -ne (Get-FileHash "$source/Installer.ps1").Hash) {
         throw 'Rollback failed.'
     }
+    # Exercise the exclusive lock, staging, backup and cleanup as one operation.
+    function Assert-PackIdle {}
+    function Save-PackDownload($Release, $Archive) { [IO.File]::Copy($zip.FullName,$Archive) }
+    [IO.File]::WriteAllText("$local/Manifest.json",'{"version":"0.0.1"}')
+    Install-PackUpdate $release $local '0.0.1'
+    if ((Get-Content "$local/Manifest.json" -Raw | ConvertFrom-Json).version -ne $ver -or
+        (Test-Path -LiteralPath "$local/.pack-update.lock") -or @(Get-ChildItem $local -Force -Filter '.update-*').Count) {
+        throw 'Update transaction did not finish cleanly.'
+    }
     'Stable release selection, download checks, content merge, backups and rollback passed.'
 } finally { [IO.Directory]::Delete($work,$true) }

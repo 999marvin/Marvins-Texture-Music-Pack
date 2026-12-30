@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10
+
+- Fix the exclusive update lock and exercise the complete update transaction before publishing.
+
 ## 0.2.9
 
 - Check stable GitHub releases on launch. Use U for manual checks and A to opt into automatic installation.
@@ -45,7 +49,7 @@
 ## 0.2.2
 
 - Added the blue Windows PowerShell launch experience, a live scan, and an interactive console menu.
-- Gave the standard and offline course profiles separate menu actions. The standard profile disables the add-on’s course routes.
+- Gave the standard and offline course profiles separate menu actions. The standard profile disables the add-onâ€™s course routes.
 - Replaced full tables during apply with scan and operation progress. Explicit previews still list each file.
 - Moved the open-game and launcher check ahead of the write plan and report the blocking process names.
 
@@ -56,7 +60,7 @@
 
 ## 0.2.0
 
-- Bundled the desktop’s active custom music, textures, and interface archives, plus a separate library of earlier variants.
+- Bundled the desktopâ€™s active custom music, textures, and interface archives, plus a separate library of earlier variants.
 - Replaced the graphical installer with a command-line preview, install, repair, restore, and uninstall.
 - Installed the pack into a separate add-on folder and generated Riivolution routes for the installed Retro Rewind build.
 - Added SHA-256 verification against the active bundle manifest and kept rollback data outside the update folders.

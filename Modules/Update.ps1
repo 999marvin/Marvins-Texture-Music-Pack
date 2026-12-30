@@ -144,6 +144,18 @@ function Apply-PackUpdate([string]$Root,[string]$Stage,[string[]]$Names,[string]
     }
 }
 
+function Save-PackDownload($Release, [string]$Archive) {
+    Add-Type -AssemblyName System.Net.Http
+    $client = New-Object Net.Http.HttpClient
+    $client.Timeout = [TimeSpan]::FromMinutes(5)
+    $client.MaxResponseContentBufferSize = $Release.Size
+    try {
+        $client.DefaultRequestHeaders.UserAgent.ParseAdd('Marvins-Pack-Installer')
+        $bytes = $client.GetByteArrayAsync([uri]$Release.Url).GetAwaiter().GetResult()
+        [IO.File]::WriteAllBytes($archive, $bytes)
+    } finally { $client.Dispose() }
+}
+
 function Install-PackUpdate($Release, [string]$Root, [string]$Current) {
     Assert-PackIdle
     if (Test-Path -LiteralPath "$Root/.git") { throw 'Use an extracted pack for updates. Update a developer checkout with Git.' }
@@ -153,7 +165,7 @@ function Install-PackUpdate($Release, [string]$Root, [string]$Current) {
     if ((Get-Item -LiteralPath $Root -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
         throw 'Use an extracted folder instead of an installer link.'
     }
-    $lock = [IO.File]::Open("$Root/.pack-update.lock", 'OpenOrCreate', 'ReadWrite', 'None', 1, 'DeleteOnClose')
+    $lock = [IO.FileStream]::new("$Root/.pack-update.lock", 'OpenOrCreate', 'ReadWrite', 'None', 1, [IO.FileOptions]::DeleteOnClose)
     $scratch = Join-Path $Root ('.update-' + [guid]::NewGuid().ToString('N'))
     try {
         $installed = Get-Content -LiteralPath "$Root/Manifest.json" -Raw | ConvertFrom-Json
@@ -164,15 +176,7 @@ function Install-PackUpdate($Release, [string]$Root, [string]$Current) {
         [void][IO.Directory]::CreateDirectory($stage)
         $archive = Join-Path $scratch 'download.zip'
         Write-Host "Downloading v$($Release.Version) and checking its SHA-256..."
-        Add-Type -AssemblyName System.Net.Http
-        $client = New-Object Net.Http.HttpClient
-        $client.Timeout = [TimeSpan]::FromMinutes(5)
-        $client.MaxResponseContentBufferSize = $Release.Size
-        try {
-            $client.DefaultRequestHeaders.UserAgent.ParseAdd('Marvins-Pack-Installer')
-            $bytes = $client.GetByteArrayAsync([uri]$Release.Url).GetAwaiter().GetResult()
-            [IO.File]::WriteAllBytes($archive, $bytes)
-        } finally { $client.Dispose() }
+        Save-PackDownload $Release $archive
         Expand-PackUpdate $Release $archive $stage
         $plan = @(Get-UpdatePlan $Root $stage)
         $backup = Join-Path $Root ('Update-backups\v' + $Current + '-' + [guid]::NewGuid().ToString('N'))
